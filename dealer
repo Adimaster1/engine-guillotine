@@ -1,0 +1,9 @@
+#!/bin/sh
+# Runs the kit's CLI with whatever python3 is on the PATH (your venv's, once activated).
+# Follows symlinks so a link to this file from anywhere on the PATH still finds tools/cli.py.
+self="$0"
+while [ -L "$self" ]; do
+    link=$(readlink "$self")
+    case "$link" in /*) self="$link" ;; *) self="$(dirname "$self")/$link" ;; esac
+done
+exec python3 "$(dirname "$self")/tools/cli.py" "$@"
