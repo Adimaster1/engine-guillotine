@@ -5,5 +5,5 @@
 2	B	9s9d Qh4c	f		+10	2,1
 3	A	Td9d AhAc	r60r180c/r300f	5s6s7c	-180	9,40
 4	B	Qd3c ????	r60f!t		-20	2000,2
-5	B	Jc3h 6h6s	r40c/kk/kk/xk,k/kk/xk,k/kk/kk	Qs8c2d 5d Tc 4s Kd	-40	5,6
-#= net=-50,50 hands=5 showdowns=2 time_ms=2030,80 illegal=0,0 timeouts=1,0 curses=2 sacrifices=0,1
+5	A	6h6s Jc3h	r40c/kk/kk/xk,k/kk/xk,k/kk/kk	Qs8c2d 5d Tc 4s Kd	+40	6,5
+#= net=30,-30 hands=5 showdowns=2 time_ms=2031,79 illegal=0,0 timeouts=1,0 curses=2 sacrifices=0,1

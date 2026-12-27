@@ -74,10 +74,11 @@ class Hand:
         # or the states it shares dicts with.
         for name in ('holes', 'put', 'wager', 'sacrificed', 'net'):
             value = getattr(self, name)
-            if isinstance(value, dict):
-                object.__setattr__(self, name, MappingProxyType(value))
-        if any(isinstance(e, dict) for e in self.history):
-            object.__setattr__(self, 'history', tuple(MappingProxyType(dict(e)) for e in self.history))
+            if value is not None and type(value) is not MappingProxyType:
+                object.__setattr__(self, name, MappingProxyType(dict(value)))
+        if not all(type(e) is MappingProxyType for e in self.history):
+            object.__setattr__(self, 'history', tuple(
+                e if type(e) is MappingProxyType else MappingProxyType(dict(e)) for e in self.history))
 
     @property
     def street(self):
@@ -115,16 +116,18 @@ def shuffled_deck(match_seed, hand_no):
     '''
     Hand `hand_no`'s deck, from an RNG seeded by (match_seed, hand_no) only.
     '''
-    # Fisher-Yates over a SHA-256 stream, not random.shuffle, whose output
-    # Python doesn't promise to keep the same across versions.
+    # Fisher-Yates over a SHAKE-256 byte stream, not random.shuffle, whose
+    # output Python doesn't promise to keep the same across versions.
+    shake = hashlib.shake_256(f'{match_seed}:{hand_no}'.encode())
+    stream, pos = shake.digest(128), 0
     deck = list(DECK)
-    draw = 0
     for i in range(len(deck) - 1, 0, -1):
-        bits = (i + 1).bit_length()
-        while True:  # rejection sampling: j uniform in 0..i
-            draw += 1
-            digest = hashlib.sha256(f'{match_seed}:{hand_no}:{draw}'.encode()).digest()
-            j = int.from_bytes(digest[:8], 'big') >> (64 - bits)
+        shift = 8 - (i + 1).bit_length()
+        while True:  # rejection sampling: j uniform in 0..i, one byte per try
+            if pos == len(stream):
+                stream = shake.digest(2 * len(stream))  # the same bytes, extended
+            j = stream[pos] >> shift
+            pos += 1
             if j <= i:
                 break
         deck[i], deck[j] = deck[j], deck[i]
@@ -206,6 +209,7 @@ def legal_actions(hand, seat):
 
 
 def is_legal(hand, seat, action):
+    # Derived from legal_actions, so bots are never told one thing and held to another.
     if not isinstance(action, Action) or action.kind not in legal_actions(hand, seat):
         return False
     if action.kind == RAISE:
@@ -246,13 +250,39 @@ def _entry(hand, seat, action, forced, **extra):
     return entry
 
 
+def play_bet(hand, action, forced=None):
+    '''
+    What the engine calls with a bot's reply: the seat to act plays `action`
+    if it is legal and not `forced`, else the default (see `coerce`).
+    '''
+    if hand.phase != 'bet':
+        raise ValueError('not a betting round')
+    return _bet(hand, *coerce(hand, hand.to_act, action, forced))
+
+
+def play_sacrifice(hand, choices, forced=None):
+    '''
+    `apply_sacrifice` for bots' replies: each choice is coerced first.
+    '''
+    if hand.phase != 'sacrifice':
+        raise ValueError('not a sacrifice phase')
+    forced = forced or {}
+    played = {s: coerce(hand, s, choices.get(s), forced.get(s)) for s in SEATS}
+    return _sacrifice(hand, {s: p[0] for s, p in played.items()}, {s: p[1] for s, p in played.items()})
+
+
 def apply_bet(hand, action, forced=None):
     '''
-    The seat to act plays `action`, which must be legal (see `coerce`).
+    The seat to act plays `action`, which must be legal: for simulations and
+    replays. Raises ValueError otherwise.
     '''
+    if hand.phase != 'bet' or not is_legal(hand, hand.to_act, action):
+        raise ValueError(f'illegal action {action} for seat {hand.to_act}')
+    return _bet(hand, action, forced)
+
+
+def _bet(hand, action, forced):
     seat = hand.to_act
-    if hand.phase != 'bet' or not is_legal(hand, seat, action):
-        raise ValueError(f'illegal action {action} for seat {seat}')
     opp = other(seat)
     put, wager = dict(hand.put), dict(hand.wager)
     extra = {}
@@ -279,16 +309,20 @@ def apply_bet(hand, action, forced=None):
 def apply_sacrifice(hand, choices, forced=None):
     '''
     Both seats' choices at once: `choices` maps seat -> Action (keep or
-    sacrifice), already legal (see `coerce`). `forced` maps seat -> letter.
+    sacrifice), which must be legal. `forced` maps seat -> letter.
     '''
     if hand.phase != 'sacrifice':
         raise ValueError('not a sacrifice phase')
-    forced = forced or {}
+    for seat in SEATS:
+        if not is_legal(hand, seat, choices.get(seat)):
+            raise ValueError(f'illegal choice {choices.get(seat)} for seat {seat}')
+    return _sacrifice(hand, choices, forced or {})
+
+
+def _sacrifice(hand, choices, forced):
     holes, sacrificed, entries = dict(hand.holes), dict(hand.sacrificed), []
     for seat in SEATS:
         action = choices[seat]
-        if not is_legal(hand, seat, action):
-            raise ValueError(f'illegal choice {action} for seat {seat}')
         if action.kind == SACRIFICE:
             holes[seat] = tuple(c for c in holes[seat] if c != action.card)
             sacrificed[seat] = action.card

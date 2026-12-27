@@ -6,6 +6,7 @@ contracts/bot-view.md, and a replay of the golden TELL hands.
 import json
 import random
 from collections import Counter
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -14,7 +15,7 @@ from engine import rules
 from engine.rules import Action, Game
 
 GAME = Game()
-PINNED_DECK = ('9d', '3d', '5d', '5h', '6d', '2s', '7s', 'Kc', 'Tc')
+PINNED_DECK = ('Qd', '2s', '9s', '6d', 'Qs', '6s', 'Ks', '5c', '8d')
 GOLDEN = Path(__file__).resolve().parent / 'golden'
 
 KEEP = Action('keep')
@@ -176,12 +177,9 @@ class RandomBot:
 def play(hand, bots):
     while hand.phase != 'over':
         if hand.phase == 'bet':
-            seat = hand.to_act
-            hand = rules.apply_bet(hand, *rules.coerce(hand, seat, bots[seat].bet(hand, seat)))
+            hand = rules.play_bet(hand, bots[hand.to_act].bet(hand, hand.to_act))
         else:
-            played = {s: rules.coerce(hand, s, bots[s].choose(hand, s)) for s in rules.SEATS}
-            hand = rules.apply_sacrifice(hand, {s: p[0] for s, p in played.items()},
-                                         {s: p[1] for s, p in played.items()})
+            hand = rules.play_sacrifice(hand, {s: bots[s].choose(hand, s) for s in rules.SEATS})
     return hand
 
 
@@ -242,6 +240,20 @@ def test_illegal_bets_become_check_else_fold():
         rules.apply_bet(hand, FOLD)
 
 
+def test_play_functions_record_forced_defaults():
+    hand = deal('As Kd', '8h 7c', '2c 7d 9h Ks 3s')
+    hand = rules.play_bet(hand, Action('raise', to=1))
+    assert hand.phase == 'over' and dict(hand.history[-1]) == {'street': 0, 'seat': 'a', 'action': 'fold', 'forced': 'i'}
+    hand = check_down(deal('As Kd', '8h 7c', '2c 7d 9h Ks 3s'))
+    hand = rules.play_sacrifice(hand, {'a': Action('sacrifice', card='Kd'), 'b': Action('sacrifice', card='8h')},
+                                {'b': 't'})
+    assert [dict(e) for e in hand.history[-2:]] == [
+        {'street': 5, 'seat': 'a', 'action': 'sacrifice', 'card': 'Kd'},
+        {'street': 5, 'seat': 'b', 'action': 'keep', 'forced': 't'}]
+    with pytest.raises(ValueError):
+        rules.play_bet(replace(hand, phase='sacrifice'), CHECK)
+
+
 def test_states_are_never_changed_in_place():
     hand = deal('As Kd', '8h 7c', '2c 7d 9h Ks 3s')
     before = (dict(hand.put), dict(hand.wager), hand.history, hand.board)
@@ -299,6 +311,7 @@ def golden_hands():
 @pytest.mark.parametrize('header, h', golden_hands())
 def test_golden_hand_replays_to_the_same_net(header, h):
     game = Game(hands=header['hands'], stack=header['stack'], sb=header['sb'], bb=header['bb'])
+    assert h['button'].lower() == rules.button_for(h['hand'])
     hand = rules.new_hand(game, h['button'].lower(),
                           deck(' '.join(h['holes']['a']), ' '.join(h['holes']['b']), ' '.join(h['board'])))
     for seg in h['segments']:
@@ -314,3 +327,11 @@ def test_golden_hand_replays_to_the_same_net(header, h):
     assert hand.phase == 'over'
     assert list(hand.board) == h['board']
     assert hand.net['a'] == h['net']
+
+
+
+def test_vendored_golden_checker_passes():
+    # The golden files and check.py travel together; the copies must still pass.
+    from conftest import golden_check
+    for path in sorted(GOLDEN.glob('*.tell')):
+        golden_check.check_file(path)

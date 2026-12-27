@@ -230,15 +230,15 @@
   },
   {
    "hand": 5,
-   "button": "B",
+   "button": "A",
    "holes": {
     "a": [
-     "Jc",
-     "3h"
-    ],
-    "b": [
      "6h",
      "6s"
+    ],
+    "b": [
+     "Jc",
+     "3h"
     ]
    },
    "segments": [
@@ -248,23 +248,10 @@
       {
        "action": "raise",
        "to": 40,
-       "by": "b"
+       "by": "a"
       },
       {
        "action": "call",
-       "by": "a"
-      }
-     ]
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "a"
-      },
-      {
-       "action": "check",
        "by": "b"
       }
      ]
@@ -274,33 +261,24 @@
      "actions": [
       {
        "action": "check",
-       "by": "a"
+       "by": "b"
       },
       {
        "action": "check",
-       "by": "b"
+       "by": "a"
       }
      ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
     },
     {
      "kind": "bet",
      "actions": [
       {
        "action": "check",
-       "by": "a"
+       "by": "b"
       },
       {
        "action": "check",
-       "by": "b"
+       "by": "a"
       }
      ]
     },
@@ -318,11 +296,33 @@
      "actions": [
       {
        "action": "check",
-       "by": "a"
+       "by": "b"
       },
       {
        "action": "check",
+       "by": "a"
+      }
+     ]
+    },
+    {
+     "kind": "sacrifice",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": null,
+      "b": null
+     }
+    },
+    {
+     "kind": "bet",
+     "actions": [
+      {
+       "action": "check",
        "by": "b"
+      },
+      {
+       "action": "check",
+       "by": "a"
       }
      ]
     },
@@ -331,11 +331,11 @@
      "actions": [
       {
        "action": "check",
-       "by": "a"
+       "by": "b"
       },
       {
        "action": "check",
-       "by": "b"
+       "by": "a"
       }
      ]
     }
@@ -349,23 +349,23 @@
     "4s",
     "Kd"
    ],
-   "net": -40,
+   "net": 40,
    "time_ms": {
-    "a": 5,
-    "b": 6
+    "a": 6,
+    "b": 5
    }
   }
  ],
  "footer": {
   "net": {
-   "a": -50,
-   "b": 50
+   "a": 30,
+   "b": -30
   },
   "hands": 5,
   "showdowns": 2,
   "time_ms": {
-   "a": 2030,
-   "b": 80
+   "a": 2031,
+   "b": 79
   },
   "illegal": {
    "a": 0,
