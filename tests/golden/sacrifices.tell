@@ -1,0 +1,7 @@
+#!tell 1 match=m_golden_sac engine=1.0.0 hands=3 stack=5000 sb=10 bb=20 phase=local
+#a Sacrifice A
+#b Sacrifice B
+1	A	Kd9s QhQc	r60c/kk/r80c/xKd,Qh/kk	Qs7d2c 5h Jc	-140	12,15
+2	B	AsQh 9d9c	r5000c///xQh,k/	2s7hJc 4d 8s	-5000	7,4
+3	A	KhKs 7c7d	r5000c///xk,k//xk,k//	3d8hTs 2h 5c 6s 9d	-5000	9,11
+#= net=-10140,10140 hands=3 showdowns=3 time_ms=28,30 illegal=0,0 timeouts=0,0 curses=3 sacrifices=2,1
