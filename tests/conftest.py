@@ -2,7 +2,7 @@ import importlib.util
 import itertools
 from pathlib import Path
 
-import pytest
+import eval7
 
 from engine import rules
 
@@ -15,11 +15,18 @@ score5 = golden_check.score5
 
 
 def brute_force_score(cards):
+    '''
+    The best 5-card subset, as score5's tuple: slow, but nothing to get wrong.
+    '''
     return max(score5(h) for h in itertools.combinations(cards, 5))
 
 
-@pytest.fixture(autouse=True)
-def brute_force_scoring(monkeypatch):
-    # rules.py scores with pkbot.hands.score (S1.3); until then, and as a
-    # cross-check after, rules tests score showdowns by brute force.
-    monkeypatch.setattr(rules, '_score', brute_force_score)
+E7 = {c: eval7.Card(c) for c in rules.DECK}
+
+
+def eval7_brute_force(cards):
+    '''
+    The same, scored by eval7 at exactly 5 cards (fast, and not where its
+    bug is; test_hands checks it orders like score5). An eval7 value.
+    '''
+    return max(map(eval7.evaluate, itertools.combinations([E7[c] for c in cards], 5)))
