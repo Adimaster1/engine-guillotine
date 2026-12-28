@@ -21,10 +21,11 @@ same locally and on the server.
 '''
 import eval7
 
-# 'eval7' (eval7 with the fix below) until eval52 is on PyPI and pinned in
-# requirements.txt and pyproject.toml; then 'eval52' (S1.12). The two order
-# and tie hands identically (tests/test_hands.py); their numbers differ.
-SCORER = 'eval7'
+# 'eval52' (S5's evaluator, pinned in requirements.txt and pyproject.toml)
+# since S1.12; 'eval7' is eval7 with the fix below, kept as the cross-check.
+# The two order and tie hands identically (tests/test_hands.py); their
+# numbers differ.
+SCORER = 'eval52'
 
 __all__ = ['score', 'handtype', 'SCORER']
 
@@ -38,8 +39,8 @@ _FIX_FROM = 10
 
 def eval7_score(cards):
     '''
-    score() by eval7 with the max-over-suits fix: the scorer until eval52,
-    and the independent cross-check after.
+    score() by eval7 with the max-over-suits fix: the scorer before eval52,
+    now the independent cross-check.
     '''
     cards = list(cards)
     try:

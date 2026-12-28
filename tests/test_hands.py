@@ -1,8 +1,8 @@
 '''
 pkbot.hands against brute force on 6 to 33 card hands: `score` (whichever
 scorer SCORER names) by order and ties, `eval7_score` (eval7 + fix) exactly;
-eval52 and eval7 + fix against each other wherever eval52 is installed (the
-check for S1.12's switch); eval7 + fix equals eval7 below 10 cards.
+eval52 and eval7 + fix against each other (S1.12's switch); eval7 + fix
+equals eval7 below 10 cards.
 
 Brute force is the best of every 5-card subset, each scored by eval7 at
 exactly 5 cards (fast, and not where its bug is); that 5-card ordering is
@@ -130,7 +130,7 @@ def test_below_10_cards_eval7_score_is_eval7_exactly():
 def test_eval52_agrees_with_eval7_and_fix():
     # The swap (S1.12): same order, same ties and same hand names as the
     # scorer it replaced, on random and two-suit hands of 1 to 33 cards.
-    eval52 = pytest.importorskip('eval52')
+    import eval52
     two_suits = [c for c in rules.DECK if c[1] in 'sh']
     sample = (random_hands(6, range(1, 34), 150) + random_hands(7, range(10, 21), 100, two_suits)
               + [list(h) for h in rare_5_card_hands()])
@@ -154,8 +154,9 @@ def test_eval52_agrees_with_eval7_and_fix():
 
 def test_scorer_in_use():
     # Fixed in the code, never by what happens to be installed.
-    assert hands.SCORER in ('eval7', 'eval52')
-    assert (score is eval7_score) == (hands.SCORER == 'eval7')
+    import eval52
+    assert hands.SCORER == 'eval52'
+    assert score is eval52.score
 
 
 def test_repeated_card_is_a_value_error():
