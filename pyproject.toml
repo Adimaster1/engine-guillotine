@@ -31,6 +31,10 @@ packages = ["engine", "bots/pkbot", "tools"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "VERSION" = "pkbot/VERSION"
+# What `dealer new` copies for pip users.
+"bots/my_bot.py" = "tools/templates/my_bot.py"
+"bots/example.py" = "tools/templates/example.py"
+"config.py" = "tools/templates/config.py"
 
 [tool.hatch.build.targets.sdist]
 include = ["engine", "bots", "tools", "tests", "docs", "config.py", "VERSION", "requirements.txt", "dealer", "dealer.cmd", "LICENSE", "README.md"]
