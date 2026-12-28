@@ -222,6 +222,9 @@ You learn what the opponent chose once the phase is over:
 `pkbot.hands.score(cards)` scores the best five-card hand in any number of
 cards (higher is better, equal means a split), and `handtype` names it.
 The engine scores showdowns with the same function.
+For scoring thousands of hands at once (Monte Carlo), your bot can also
+`import eval52`, the evaluator behind it, and use its numpy batch scorer,
+`eval52.batch.score_batch`.
 
 ```python
 from pkbot.hands import handtype, score
@@ -329,7 +332,7 @@ never on the server.
 
 `./dealer check` runs the server's upload checks: one file of at most
 2 MB, it compiles, it imports only the standard library, `numpy`,
-`eval7` and `pkbot`, and it plays 100 hands against `house:caller` with the
+`eval7`, `eval52` and `pkbot`, and it plays 100 hands against `house:caller` with the
 full limits without crashing or running out of time. The server runs the
 same checks, with its memory and process limits on top and its own deal.
 
@@ -370,7 +373,7 @@ reads them as they are.
 
 Upload `bots/my_bot.py` on the site. It must end with its own
 `run_bot(...)` line, read no other files, and import only the standard
-library, `numpy`, `eval7` and `pkbot`. Precomputed tables can go in the file
+library, `numpy`, `eval7`, `eval52` and `pkbot`. Precomputed tables can go in the file
 as literals (up to 2 MB). The server runs the checks above, then your bot
 joins the ladder. If your bot crashes or runs out of time in a match, the
 site shows only that ("crashed at hand 412"), never your output.

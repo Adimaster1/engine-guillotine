@@ -11,7 +11,7 @@ import ast
 import sys
 
 MAX_BYTES = 2097152
-ALLOWED_PACKAGES = ('numpy', 'eval7', 'pkbot')
+ALLOWED_PACKAGES = ('numpy', 'eval7', 'eval52', 'pkbot')
 
 
 def upload_check(data):

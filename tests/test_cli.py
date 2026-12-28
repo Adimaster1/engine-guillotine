@@ -33,7 +33,7 @@ def dealer(capsys, *argv):
     (b'return 1\n', 'syntax_error'),
     (b'x = ' + b'-' * 200000 + b'1\n', 'compile_error'),
     (b'import requests\n', 'disallowed_import'),
-    (b'import os, numpy.linalg\nfrom eval7 import Card\nfrom . import x\n', 'disallowed_import'),
+    (b'import os, numpy.linalg, eval52\nfrom eval7 import Card\nfrom . import x\n', 'disallowed_import'),
     (b'from __future__ import annotations\nimport os, json, numpy.linalg\nfrom pkbot.hands import score\n', None),
 ])
 def test_static_check(source, category):
