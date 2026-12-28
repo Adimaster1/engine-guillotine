@@ -74,11 +74,10 @@ def test_dealer_lines_parse(line):
     cli.build_parser().parse_args(shlex.split(line)[1:])
 
 
-def test_typst_pin_matches_ci():
-    import tomllib
-    test_extra = tomllib.loads((HERE.parent / 'pyproject.toml').read_text())['project']['optional-dependencies']['test']
-    pin = next(p for p in test_extra if p.startswith('typst'))
-    assert pin in (HERE.parent / '.github' / 'workflows' / 'ci.yml').read_text()
+def test_ci_installs_the_test_extra():
+    # The typst pin lives only in pyproject's test extra.
+    for workflow in ('ci.yml', 'release.yml'):
+        assert '".[test]"' in (HERE.parent / '.github' / 'workflows' / workflow).read_text()
 
 
 def test_guide_compiles(tmp_path):

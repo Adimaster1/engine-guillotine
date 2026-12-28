@@ -35,6 +35,23 @@ def install_kind():
     return 'clone' if RUN_AS_SCRIPT else 'pip'
 
 
+def dealer_command():
+    '''
+    How the user runs dealer here: ./dealer in a clone on macOS or Linux, else dealer.
+    '''
+    return './dealer' if install_kind() == 'clone' and os.name != 'nt' else 'dealer'
+
+
+def pip_update_command():
+    '''
+    The pip line for the latest release; pre-releases live on TestPyPI.
+    '''
+    if any(tag in pkbot.__version__ for tag in ('rc', 'a', 'b', 'dev')):
+        return ('python -m pip install -U --pre -i https://test.pypi.org/simple/ '
+                '--extra-index-url https://pypi.org/simple/ istc-pkbots-bloodsacrifice')
+    return 'python -m pip install -U istc-pkbots-bloodsacrifice'
+
+
 def load_config():
     '''
     The kit's config.py: the current folder's if it is a kit folder (has
@@ -119,7 +136,7 @@ def cmd_play(args):
     for seat, name in zip('ab', names):
         print(f'  {name:<20} {stats["net"][seat]:>+8}   {describe(result.outcome[seat])}'
               f'   illegal {stats["illegal"][seat]}, timeouts {stats["timeouts"][seat]}, {stats["time_ms"][seat]} ms')
-    print(f'log: {log}   (./dealer read {log})')
+    print(f'log: {log}   ({dealer_command()} read {log})')
     return 0
 
 
@@ -180,7 +197,8 @@ def cmd_check(args):
     stats = result.stats()
     print(f'ok    played 100 hands: illegal {stats["illegal"]["a"]}, timeouts {stats["timeouts"]["a"]}, '
           f'{stats["time_ms"]["a"]} ms thinking')
-    print('PASS  the server runs the same checks: pass here, pass on upload')
+    print('PASS  locally. The server runs these checks too, and also enforces memory and process')
+    print('      limits on its own deal, so a bot can still fail there (a huge table, a rare crash).')
     return 0
 
 
@@ -201,7 +219,7 @@ def cmd_version(args):
 
 def cmd_update(args):
     if install_kind() == 'pip':
-        print('Update with:  python -m pip install -U istc-pkbots-bloodsacrifice')
+        print(f'Update with:  {pip_update_command()}')
         return 0
     git = shutil.which('git')
     if git is None or not (KIT_ROOT / '.git').exists():
