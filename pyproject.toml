@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=8"]
+test = ["pytest>=8", "typst==0.13.2"]   # typst: tests compile the bot guide
 
 [project.scripts]
 dealer = "tools.cli:main"
