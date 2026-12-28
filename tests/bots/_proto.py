@@ -13,10 +13,6 @@ def connect(argv):
     flag, value = argv[1], argv[2]
     if flag == '--fd':
         return socket.socket(fileno=int(value))
-    if flag == '--socket':
-        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        s.connect(value)
-        return s
     return socket.create_connection(('127.0.0.1', int(value)))
 
 

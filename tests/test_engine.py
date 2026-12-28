@@ -4,7 +4,6 @@ stream a bot sees, limits and forced actions, startup failures, transports.
 Bots are the raw-protocol ones in tests/bots/.
 '''
 import json
-import socket
 import sys
 from pathlib import Path
 
@@ -128,7 +127,6 @@ def test_same_seed_same_match():
 
 @pytest.mark.parametrize('transport', [
     'tcp',
-    pytest.param('socket', marks=pytest.mark.skipif(not hasattr(socket, 'AF_UNIX'), reason='no Unix sockets')),
     pytest.param('fd', marks=pytest.mark.skipif(sys.platform == 'win32', reason='no fd passing')),
 ])
 def test_transports(transport):

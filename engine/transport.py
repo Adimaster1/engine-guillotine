@@ -1,20 +1,16 @@
 '''
 How the engine and a bot are connected (contracts/bot-view.md, Transport):
-newline-delimited JSON over a Unix socket (`--socket <path>`, local) or an
-inherited socket (`--fd <n>`, the server sandbox). Windows has no Unix
-sockets in Python, so there it is TCP on 127.0.0.1 (`--tcp <port>`), local
-only.
+newline-delimited JSON over TCP on 127.0.0.1 (`--tcp <port>`, local play,
+the same on every OS) or an inherited socket (`--fd <n>`, the server
+sandbox, which has no network).
 '''
-import os
-import shutil
 import socket
-import tempfile
 import time
 
 from .limits import MAX_LINE, SEND_TIMEOUT_S
 
-TRANSPORTS = ('socket', 'fd', 'tcp')
-DEFAULT_TRANSPORT = 'socket' if hasattr(socket, 'AF_UNIX') else 'tcp'
+TRANSPORTS = ('tcp', 'fd')
+DEFAULT_TRANSPORT = 'tcp'
 
 TOO_LONG = object()   # a line over MAX_LINE, returned in place of its bytes
 
@@ -30,20 +26,13 @@ class Endpoint:
         if transport not in TRANSPORTS:
             raise ValueError(f'unknown transport {transport!r}')
         self.transport = transport
-        self._listener = self._ready = self._dir = None
+        self._listener = self._ready = None
         self.pass_fds = ()
         if transport == 'fd':
             self._ready, theirs = socket.socketpair()
             self._theirs = theirs
             self.pass_fds = (theirs.fileno(),)
             self.args = ['--fd', str(theirs.fileno())]
-        elif transport == 'socket':
-            self._dir = tempfile.mkdtemp(prefix='pkb')
-            path = os.path.join(self._dir, 's')
-            self._listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-            self._listener.bind(path)
-            self._listener.listen(1)
-            self.args = ['--socket', path]
         else:
             self._listener = socket.create_server(('127.0.0.1', 0))
             self.args = ['--tcp', str(self._listener.getsockname()[1])]
@@ -79,8 +68,6 @@ class Endpoint:
         for s in (self._listener, self._ready, getattr(self, '_theirs', None)):
             if s is not None:
                 s.close()
-        if self._dir:
-            shutil.rmtree(self._dir, ignore_errors=True)
 
 
 class Connection:
