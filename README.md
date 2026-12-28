@@ -35,8 +35,8 @@ Want `dealer` from any folder? Add this folder to your `PATH`, or
 
 | Path | What it is |
 |---|---|
-| `bots/` | your bot, the examples and `pkbot` (keep `pkbot` next to your bot) |
-| `engine/` | the game (`rules.py`) and the match runner |
+| `bots/` | your bot, the examples and `pkbot` (keep `pkbot` next to your bot); the game's rules are `pkbot/rules.py`, so bots can simulate with them |
+| `engine/` | the match runner (`engine.rules` is that same rules module) |
 | `tools/cli.py` | what `dealer` runs |
 | `config.py` | local defaults; command line flags override them |
 | `logs/` | match logs (`.tell`) |

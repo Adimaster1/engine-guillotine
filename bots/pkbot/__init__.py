@@ -16,3 +16,10 @@ def _read_version():
 
 
 __version__ = _read_version()
+
+# After __version__: the runner reads it.
+from .actions import (ActionCall, ActionCheck, ActionFold, ActionKeep, ActionRaise,  # noqa: E402
+                      ActionSacrifice)
+from .base import BaseBot  # noqa: E402
+from .runner import parse_args, run_bot  # noqa: E402
+from .states import GameInfo, PokerState  # noqa: E402
