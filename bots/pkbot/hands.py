@@ -6,12 +6,27 @@ function.
     score(['As', 'Ks', 'Qs', 'Js', 'Ts', '2c', '2d'])   # higher is better
     handtype(score(...))                                 # 'Straight Flush'
 
-Scores compare only with other scores from this function: the numbers
-themselves may change when the scorer is swapped for eval52.
+score(cards): the strength of the best 5-card hand in `cards` (strings like
+'As', 'Td', any iterable), as an int: higher is better, equal means a split.
+Fewer than 5 cards score the cards there are. ValueError on a bad or
+repeated card.
+
+handtype(value): the name of a score's hand class: 'High Card', 'Pair',
+'Two Pair', 'Trips', 'Straight', 'Flush', 'Full House', 'Quads',
+'Straight Flush'.
+
+Scores compare only with other scores from this function. The scorer is
+fixed by SCORER, the same on every install, so a bot's numbers mean the
+same locally and on the server.
 '''
 import eval7
 
-__all__ = ['score', 'handtype']
+# 'eval7' (eval7 with the fix below) until eval52 is on PyPI and pinned in
+# requirements.txt and pyproject.toml; then 'eval52' (S1.12). The two order
+# and tie hands identically (tests/test_hands.py); their numbers differ.
+SCORER = 'eval7'
+
+__all__ = ['score', 'handtype', 'SCORER']
 
 _SUITS = 'cdhs'
 _CARDS = {r + s: eval7.Card(r + s) for r in '23456789TJQKA' for s in _SUITS}
@@ -21,11 +36,10 @@ _CARDS = {r + s: eval7.Card(r + s) for r in '23456789TJQKA' for s in _SUITS}
 _FIX_FROM = 10
 
 
-def score(cards):
+def eval7_score(cards):
     '''
-    The strength of the best 5-card hand in `cards` (strings like 'As', 'Td'),
-    as an int: higher is better, equal means a split. Fewer than 5 cards
-    score the cards there are. Cards must be distinct; that isn't checked.
+    score() by eval7 with the max-over-suits fix: the scorer until eval52,
+    and the independent cross-check after.
     '''
     cards = list(cards)
     try:
@@ -33,6 +47,9 @@ def score(cards):
     except (KeyError, TypeError):
         bad = next(c for c in cards if not isinstance(c, str) or c not in _CARDS)
         raise ValueError(f'not a card: {bad!r}') from None
+    if len(set(cards)) != len(cards):
+        # As eval52 does, so swapping scorers changes nothing for bots.
+        raise ValueError(f'card twice: {next(c for c in cards if cards.count(c) > 1)!r}')
     best = eval7.evaluate(hand)
     if len(hand) >= _FIX_FROM:
         suits = {s: [] for s in _SUITS}
@@ -45,9 +62,8 @@ def score(cards):
     return best
 
 
-def handtype(value):
-    '''
-    The name of a score's hand class: 'High Card', 'Pair', 'Two Pair',
-    'Trips', 'Straight', 'Flush', 'Full House', 'Quads', 'Straight Flush'.
-    '''
-    return eval7.handtype(value)
+if SCORER == 'eval52':
+    import eval52
+    score, handtype = eval52.score, eval52.handtype
+else:
+    score, handtype = eval7_score, eval7.handtype
