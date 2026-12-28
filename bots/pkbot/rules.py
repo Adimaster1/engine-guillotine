@@ -70,11 +70,12 @@ class Hand:
     history: tuple = ()        # dicts: street, seat, action, and to / card / forced
     net: dict | None = None    # seat -> chips won (+) or lost (-), once over
     showdown: bool = False
+    dealt: dict | None = None  # seat -> the two hole cards as dealt (for logs)
 
     def __post_init__(self):
         # Read-only views, so a bot simulating from this state can't change it
         # or the states it shares dicts with.
-        for name in ('holes', 'put', 'wager', 'sacrificed', 'net'):
+        for name in ('holes', 'put', 'wager', 'sacrificed', 'net', 'dealt'):
             value = getattr(self, name)
             if value is not None and type(value) is not MappingProxyType:
                 object.__setattr__(self, name, MappingProxyType(dict(value)))
@@ -156,6 +157,7 @@ def new_hand(game, button, deck):
     hand = Hand(
         game=game, button=button,
         holes={'a': tuple(deck[0:2]), 'b': tuple(deck[2:4])},
+        dealt={'a': tuple(deck[0:2]), 'b': tuple(deck[2:4])},
         deck=tuple(deck[4:]),
         to_act=button,
         put={button: game.sb, big: game.bb},

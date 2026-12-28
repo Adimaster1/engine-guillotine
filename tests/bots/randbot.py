@@ -1,6 +1,6 @@
 '''
-Random legal actions, raises and sacrifices included; with --illegal in
-PKB_TEST_ILLEGAL, sometimes something illegal instead.
+Random legal actions, raises and sacrifices included; with a fraction in
+PKB_TEST_ILLEGAL, sometimes something illegal instead. PKB_TEST_SEED seeds it.
 '''
 import os
 import random
@@ -26,4 +26,10 @@ def answer(msg):
     return {'action': kind}
 
 
-_proto.run(answer)
+def on_message(msg):
+    if msg['type'] == 'hello' and os.environ.get('PKB_TEST_SEED'):
+        # Seeded per seat, for repeatable logs where the two seats differ.
+        rng.seed(f"{os.environ['PKB_TEST_SEED']}:{msg['seat']}")
+
+
+_proto.run(answer, on_message)

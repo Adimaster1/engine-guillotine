@@ -1,0 +1,10 @@
+#!tell 1 match=m_engine_crash engine=1.0.0.dev0 hands=6 stack=5000 sb=10 bb=20 phase=local
+#a Engine crash_at_3
+#b Engine randbot
+1	A	Kc5h Qc3c	ck/kk/r1166c/xk,k/r602c/xk,k/r1107c/r910c	3hKdAd Td Tc Ac Kh	+3805	0,0
+2	B	7h9d 9c9h	r4042c/kr226c/kr385c/xk,9h/kk	TdKd7s Kc 5s	+4653	0,0
+3	A	8c7c 8d2d	f!x		-10	0,0
+4	B	6s2h 9hAs	ck!x/k!xr4957f!x	7c3s3c	-20	0,0
+5	A	8hJh JsAc	f!x		-10	0,0
+6	B	Ks7s JsAc	f		+10	0,0
+#= net=8428,-8428 hands=6 showdowns=2 time_ms=0,0 illegal=0,0 timeouts=0,0 curses=2 sacrifices=0,1
