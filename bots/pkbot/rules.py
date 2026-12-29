@@ -85,9 +85,9 @@ class Hand:
     put: dict = None           # seat -> chips in the pot this hand
     wager: dict = None         # seat -> chips put in this betting round
     acted: int = 0             # actions so far this betting round
-    sacrificed: dict = None    # seat -> card given up, or None
+    sacrificed: dict = None    # seat -> card given up (taken), or None
     doomed: str | None = None  # the river's doomed card, from the guillotine phase on
-    cut: str | None = None     # the doomed card if it was cut (both kept), else None
+    cut: str | None = None     # the doomed card if it was cut (nobody's sacrifice taken), else None
     history: tuple = ()        # dicts: street, seat, action, and to / card / forced
     net: dict | None = None    # seat -> chips won (+) or lost (-), once over
     showdown: bool = False
@@ -338,15 +338,20 @@ def _guillotine(hand, choices, forced):
     for seat in SEATS:
         action = choices[seat]
         if action.kind == SACRIFICE:
-            # The card leaves the hand: not onto the board, not back in the deck.
-            holes[seat] = tuple(c for c in holes[seat] if c != action.card)
-            sacrificed[seat] = action.card
             entries.append(_entry(hand, seat, SACRIFICE, forced.get(seat), card=action.card))
         else:
             entries.append(_entry(hand, seat, KEEP, forced.get(seat)))
+    givers = [s for s in SEATS if choices[s].kind == SACRIFICE]
     board, cut = hand.board, None
-    if not any(sacrificed.values()):
-        # Both kept: the doomed card is cut, for good.
+    if len(givers) == 1:
+        # One sacrifice saves the doomed card. The sacrificed card leaves the
+        # hand: not onto the board, not back in the deck.
+        seat, card = givers[0], choices[givers[0]].card
+        holes[seat] = tuple(c for c in holes[seat] if c != card)
+        sacrificed[seat] = card
+    else:
+        # Both kept, or both sacrificed (the sacrifices cancel and both keep
+        # their cards): the doomed card is cut, for good.
         board, cut = tuple(c for c in board if c != hand.doomed), hand.doomed
     hand = replace(hand, holes=holes, sacrificed=sacrificed, board=board, cut=cut,
                    history=hand.history + tuple(entries))

@@ -16,13 +16,13 @@
 ]
 
 Heads-up No-Limit Texas Hold'em with one twist: *after the river is dealt,
-the highest board card is cut,* unless a player sacrifices a hole card to
-save it. Then comes the final betting round.
+the highest board card is cut,* unless exactly one player sacrifices a
+hole card to save it. Then comes the final betting round.
 
 #grid(columns: (1fr, 1fr, 1fr), gutter: 10pt,
   note[#key[Same as Hold'em]\ two hole cards, flop, turn, river, no-limit betting, best five cards wins],
   note[#key[New: the guillotine]\ the river's highest board card is doomed: cut from the board],
-  note[#key[New: the sacrifice]\ give up a hole card to save the doomed card, for both players],
+  note[#key[New: the sacrifice]\ give up a hole card to save the doomed card, for both players; two sacrifices cancel],
 )
 
 The competition itself (schedule, limits, uploads, ladder, finals) is on
@@ -75,12 +75,13 @@ the event site. How to write the bot is in the kit's bot guide.
 - #key[A tie] for highest: the one dealt first is doomed. Flop cards count in the order they were dealt
 - #key[Both see] the river and the doomed card, then secretly choose *Keep* or *Sacrifice*
 - #key[A sacrifice] is exactly one hole card, of any rank or suit
+- #key[Both sacrifice?] The sacrifices cancel: both keep their cards and the doomed card is cut
 
 #table(columns: (auto, auto, auto, auto),
   [Choices], [Doomed card], [Board], [Hole cards left],
   [Both keep], [cut], [4 cards], [2 each],
   [One sacrifices], [saved for both], [5 cards], [1 for the sacrificer, 2 for the other],
-  [Both sacrifice], [saved for both], [5 cards], [1 each],
+  [Both sacrifice], [cut: the sacrifices cancel], [4 cards], [2 each],
 )
 
 #note[
@@ -113,6 +114,7 @@ the event site. How to write the bot is in the kit's bot guide.
 - #key[Simultaneous:] both bots choose at once, and neither learns that the other has chosen
 - #key[Revealed together,] only after both choices are in
 - #key[A sacrificed card is shown to both bots] and leaves the hand: not on the board, not back in the deck
+- #key[Cancelled sacrifices] stay hidden: neither bot learns which card the other offered
 - #key[A cut card] also leaves the hand for good
 - #key[No folding, checking or betting] in this phase
 - #key[An invalid choice,] a card you don't hold, or a timeout counts as Keep
@@ -144,7 +146,7 @@ the event site. How to write the bot is in the kit's bot guide.
     [Keep], [Keep], [pair of eights], [tens and eights], [B],
     [Sacrifice #card("Jc")], [Keep], [queens and eights], [tens and eights], [A],
     [Keep], [Sacrifice #card("Th")], [queens and eights], [pair of eights], [A],
-    [Sacrifice #card("Jc")], [Sacrifice #card("Th")], [queens and eights], [pair of eights], [A],
+    [Sacrifice #card("Jc")], [Sacrifice #card("Th")], [pair of eights], [tens and eights], [B],
   )
 ]
 

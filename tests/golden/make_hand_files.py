@@ -45,13 +45,14 @@ def write(name, match, names, hands, times, game):
             stats['showdowns'] += h.showdown
             stats['cuts'] += h.cut is not None
             for s in 'ab':
+                stats['sacrifices'][s] += h.sacrificed[s] is not None
+            for s in 'ab':
                 stats['net'][s] += h.net[s]
                 stats['time_ms'][s] += t['ab'.index(s)]
                 for e in h.history:
                     if e['seat'] == s:
                         stats['illegal'][s] += e.get('forced') == 'i'
                         stats['timeouts'][s] += e.get('forced') == 't'
-                        stats['sacrifices'][s] += e['action'] == 'sacrifice'
         log.finish(stats)
 
 g = rules.Game(hands=5)
@@ -70,7 +71,8 @@ g = rules.Game(hands=12)
 down = [CALL, C, C, C, C, C]        # button calls, then check to the river
 wx = ('Qs Jc', 'Tc Th', 'Qd 8s 8c 4h 3d')
 guil = [
-    # VARIANT.md's worked example, all four choices (A is Alice, B is Bob)
+    # VARIANT.md's worked example, all four choices (A is Alice, B is Bob);
+    # both sacrificing cancels out, so Qd is cut as when both keep
     play('a', *wx, down + [(K, K), C, C], g),
     play('b', *wx, down + [(S('Jc'), K), C, C], g),
     play('a', *wx, down + [(K, S('Th')), C, C], g),

@@ -744,7 +744,7 @@
       "b": null
      },
      "doomed": "Ks",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -758,7 +758,7 @@
     "9c",
     "3h"
    ],
-   "net": 0,
+   "net": 5000,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -1278,7 +1278,7 @@
       "b": null
      },
      "doomed": "Qh",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -1292,7 +1292,7 @@
     "6d",
     "Qd"
    ],
-   "net": -5000,
+   "net": 5000,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -1641,7 +1641,7 @@
       "b": null
      },
      "doomed": "Kc",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -1655,7 +1655,7 @@
     "4c",
     "8s"
    ],
-   "net": 0,
+   "net": 5000,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -2359,8 +2359,8 @@
  ],
  "footer": {
   "net": {
-   "a": -17608,
-   "b": 17608
+   "a": 2392,
+   "b": -2392
   },
   "hands": 40,
   "showdowns": 9,
@@ -2376,10 +2376,10 @@
    "a": 0,
    "b": 0
   },
-  "cuts": 5,
+  "cuts": 8,
   "sacrifices": {
-   "a": 3,
-   "b": 5
+   "a": 0,
+   "b": 2
   }
  }
 }

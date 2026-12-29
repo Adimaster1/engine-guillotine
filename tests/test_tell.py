@@ -165,7 +165,9 @@ def test_gzip_crlf_and_unfinished_files(tmp_path):
     ('#!tell 2 match=m engine=1 hands=1 stack=5 sb=1 bb=2\n#a A\n#b B\n#= hands=0\n1\tA\tAsKd 8h7c\tf\t\t-10\t1,1\n',
      'after the footer'),
     ('#!tell 2 match=m engine=1 hands=1 stack=5 sb=1 bb=2\n#a A\n#b B\n'
-     '1\tA\tQsJc TcTh\tck/kk/kk/xk,k+Qd/kk\tQd8s8c 4h 3d\t-20\t1,1\n', 'cut exactly when both keep'),
+     '1\tA\tQsJc TcTh\tck/kk/kk/xk,k+Qd/kk\tQd8s8c 4h 3d\t-20\t1,1\n', 'unless exactly one sacrifices'),
+    ('#!tell 2 match=m engine=1 hands=1 stack=5 sb=1 bb=2\n#a A\n#b B\n'
+     '1\tA\tQsJc TcTh\tck/kk/kk/xJc,Th+Qd/kk\tQd8s8c 4h 3d\t-20\t1,1\n', 'unless exactly one sacrifices'),
     ('#!tell 2 match=m engine=1 hands=1 stack=5 sb=1 bb=2\n#a A\n#b B\n'
      '1\tA\tQsJc TcTh\tck/kk/kk/xk,k-8s/kk\tQd8s8c 4h 3d\t-20\t1,1\n', 'not the doomed card'),
     ('#!tell 2 match=m engine=1 hands=1 stack=5 sb=1 bb=2\n#a A\n#b B\n'

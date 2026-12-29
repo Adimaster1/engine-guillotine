@@ -35,10 +35,11 @@ class PokerState:
                       4 after the doomed card is cut, 5 if it was saved
     doomed_card       the river's doomed card (the highest board card, the first dealt on
                       a tie), from the guillotine phase on; else None
-    cut_card          the doomed card once cut (both kept), else None
+    cut_card          the doomed card once cut (both kept, or both sacrificed), else None
     my_sacrificed_card, opp_sacrificed_card
                       the card each player gave up this hand, or None (the opponent's
-                      shows only after both have chosen)
+                      shows only after both have chosen; when both sacrifice, the
+                      sacrifices cancel, both stay None and the doomed card is cut)
     opp_revealed_cards
                       the opponent's hole cards at a showdown, in on_hand_end (else empty)
     my_chips, opp_chips   chips behind (not yet in the pot)

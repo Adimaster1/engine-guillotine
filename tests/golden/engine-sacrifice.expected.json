@@ -73,7 +73,7 @@
       "b": null
      },
      "doomed": "Ah",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -164,7 +164,7 @@
       "b": null
      },
      "doomed": "Kc",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -187,7 +187,7 @@
     "9h",
     "9d"
    ],
-   "net": 0,
+   "net": 20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -255,7 +255,7 @@
       "b": null
      },
      "doomed": "8h",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -278,7 +278,7 @@
     "8d",
     "2s"
    ],
-   "net": 0,
+   "net": 20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -346,7 +346,7 @@
       "b": null
      },
      "doomed": "Ad",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -369,7 +369,7 @@
     "9c",
     "7h"
    ],
-   "net": 20,
+   "net": -20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -437,7 +437,7 @@
       "b": null
      },
      "doomed": "Ac",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -528,7 +528,7 @@
       "b": null
      },
      "doomed": "Ks",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -619,7 +619,7 @@
       "b": null
      },
      "doomed": "9s",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -710,7 +710,7 @@
       "b": null
      },
      "doomed": "Ah",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -801,7 +801,7 @@
       "b": null
      },
      "doomed": "Ts",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -892,7 +892,7 @@
       "b": null
      },
      "doomed": "As",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -915,7 +915,7 @@
     "2h",
     "8d"
    ],
-   "net": 20,
+   "net": -20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -983,7 +983,7 @@
       "b": null
      },
      "doomed": "As",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -1006,7 +1006,7 @@
     "As",
     "9d"
    ],
-   "net": 0,
+   "net": -20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -1074,7 +1074,7 @@
       "b": null
      },
      "doomed": "Ad",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -1165,7 +1165,7 @@
       "b": null
      },
      "doomed": "Ac",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -1188,7 +1188,7 @@
     "Ac",
     "7s"
    ],
-   "net": 20,
+   "net": -20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -1256,7 +1256,7 @@
       "b": null
      },
      "doomed": "Qc",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -1279,7 +1279,7 @@
     "Qs",
     "7c"
    ],
-   "net": 0,
+   "net": -20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -1347,7 +1347,7 @@
       "b": null
      },
      "doomed": "Qh",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -1438,7 +1438,7 @@
       "b": null
      },
      "doomed": "Kc",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -1529,7 +1529,7 @@
       "b": null
      },
      "doomed": "Ac",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -1620,7 +1620,7 @@
       "b": null
      },
      "doomed": "Ks",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -1643,7 +1643,7 @@
     "9s",
     "Jh"
    ],
-   "net": -20,
+   "net": 20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -1711,7 +1711,7 @@
       "b": null
      },
      "doomed": "Jc",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -1734,7 +1734,7 @@
     "Ts",
     "9h"
    ],
-   "net": 0,
+   "net": -20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -1802,7 +1802,7 @@
       "b": null
      },
      "doomed": "Jd",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -1893,7 +1893,7 @@
       "b": null
      },
      "doomed": "Qh",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -1916,7 +1916,7 @@
     "3h",
     "7h"
    ],
-   "net": 20,
+   "net": -20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -1984,7 +1984,7 @@
       "b": null
      },
      "doomed": "Tc",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -2007,7 +2007,7 @@
     "6d",
     "7h"
    ],
-   "net": 0,
+   "net": -20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -2075,7 +2075,7 @@
       "b": null
      },
      "doomed": "Qh",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -2098,7 +2098,7 @@
     "Js",
     "6d"
    ],
-   "net": 20,
+   "net": -20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -2166,7 +2166,7 @@
       "b": null
      },
      "doomed": "Ah",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -2257,7 +2257,7 @@
       "b": null
      },
      "doomed": "Ac",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -2348,7 +2348,7 @@
       "b": null
      },
      "doomed": "Ah",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -2439,7 +2439,7 @@
       "b": null
      },
      "doomed": "Ks",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -2530,7 +2530,7 @@
       "b": null
      },
      "doomed": "Ad",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -2553,7 +2553,7 @@
     "9h",
     "Kc"
    ],
-   "net": 20,
+   "net": -20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -2621,7 +2621,7 @@
       "b": null
      },
      "doomed": "Kh",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -2644,7 +2644,7 @@
     "7d",
     "8h"
    ],
-   "net": 0,
+   "net": -20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -2712,7 +2712,7 @@
       "b": null
      },
      "doomed": "Th",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -2803,7 +2803,7 @@
       "b": null
      },
      "doomed": "Ad",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -2894,7 +2894,7 @@
       "b": null
      },
      "doomed": "Qc",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -2985,7 +2985,7 @@
       "b": null
      },
      "doomed": "Ks",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -3076,7 +3076,7 @@
       "b": null
      },
      "doomed": "Qh",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -3099,7 +3099,7 @@
     "3s",
     "Js"
    ],
-   "net": -20,
+   "net": 20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -3167,7 +3167,7 @@
       "b": null
      },
      "doomed": "Kc",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -3258,7 +3258,7 @@
       "b": null
      },
      "doomed": "Kh",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -3349,7 +3349,7 @@
       "b": null
      },
      "doomed": "Ks",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -3440,7 +3440,7 @@
       "b": null
      },
      "doomed": "Kc",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -3531,7 +3531,7 @@
       "b": null
      },
      "doomed": "Th",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -3554,7 +3554,7 @@
     "7c",
     "Th"
    ],
-   "net": -20,
+   "net": 20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -3622,7 +3622,7 @@
       "b": null
      },
      "doomed": "Qh",
-     "cut": false
+     "cut": true
     },
     {
      "kind": "bet",
@@ -3645,7 +3645,7 @@
     "3s",
     "Jh"
    ],
-   "net": -20,
+   "net": 20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -3654,8 +3654,8 @@
  ],
  "footer": {
   "net": {
-   "a": -20,
-   "b": 20
+   "a": -160,
+   "b": 160
   },
   "hands": 40,
   "showdowns": 40,
@@ -3671,10 +3671,10 @@
    "a": 0,
    "b": 0
   },
-  "cuts": 0,
+  "cuts": 40,
   "sacrifices": {
-   "a": 40,
-   "b": 40
+   "a": 0,
+   "b": 0
   }
  }
 }

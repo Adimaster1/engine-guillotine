@@ -70,7 +70,7 @@ WORKED = ('Qs Jc', 'Tc Th', 'Qd 8s 8c 4h 3d')   # Alice is A, Bob is B
     (KEEP, KEEP, 4, (2, 2)),
     (sac('Qs'), KEEP, 5, (1, 2)),
     (KEEP, sac('Tc'), 5, (2, 1)),
-    (sac('Jc'), sac('Th'), 5, (1, 1)),
+    (sac('Jc'), sac('Th'), 4, (2, 2)),   # the sacrifices cancel: as if both kept
 ])
 def test_choices_give_the_guillotine_table(a, b, board_len, holes):
     hand = rules.apply_guillotine(check_down(deal(*WORKED)), {'a': a, 'b': b})
@@ -83,7 +83,7 @@ def test_choices_give_the_guillotine_table(a, b, board_len, holes):
     (KEEP, KEEP, -20),                  # pair of eights vs tens and eights: Bob
     (sac('Jc'), KEEP, 20),              # queens and eights vs tens and eights: Alice
     (KEEP, sac('Th'), 20),              # queens and eights vs a pair of eights: Alice
-    (sac('Jc'), sac('Th'), 20),         # queens and eights vs a pair of eights: Alice
+    (sac('Jc'), sac('Th'), -20),        # the sacrifices cancel and Qd is cut: Bob, as when both keep
 ])
 def test_worked_example_winners(a, b, net_a):
     hand = to_showdown(deal(*WORKED), {'a': a, 'b': b})
@@ -236,15 +236,26 @@ def test_check_call_keep_bots_cut_where_the_spec_says(monkeypatch):
     assert abs(ties / n - 0.146) < 0.015
 
 
-def test_check_call_sacrifice_bots_keep_the_full_board(monkeypatch):
+def test_check_call_sacrifice_bots_cancel_out(monkeypatch):
     monkeypatch.setattr(rules, '_score', lambda cards: 0)
     for i in range(2000):
         hand = rules.new_hand(GAME, 'a', rules.shuffled_deck(2, i))
         hand = check_down(hand)
         hand = check_down(rules.apply_guillotine(
             hand, {s: sac(hand.holes[s][0]) for s in rules.SEATS}))
+        assert hand.showdown and len(hand.board) == 4 and hand.cut == hand.doomed
+        assert len(hand.holes['a']) == 2 and len(hand.holes['b']) == 2
+        assert hand.sacrificed == {'a': None, 'b': None}
+
+
+def test_one_sacrifice_saves_the_doomed_card(monkeypatch):
+    monkeypatch.setattr(rules, '_score', lambda cards: 0)
+    for i in range(500):
+        hand = check_down(rules.new_hand(GAME, 'a', rules.shuffled_deck(2, i)))
+        card = hand.holes['b'][1]
+        hand = check_down(rules.apply_guillotine(hand, {'a': KEEP, 'b': sac(card)}))
         assert hand.showdown and len(hand.board) == 5 and hand.cut is None
-        assert len(hand.holes['a']) == 1 and len(hand.holes['b']) == 1
+        assert hand.holes['b'] == (hand.dealt['b'][0],) and hand.sacrificed == {'a': None, 'b': card}
 
 
 # --- betting rules (contracts/bot-view.md) --------------------------------------

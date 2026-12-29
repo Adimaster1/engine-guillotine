@@ -37,17 +37,19 @@ def view(hand, seat, hand_no, bankroll, bank_ms, asking=True):
         'cost_to_call': rules.cost_to_call(hand, seat),
         'legal_actions': rules.legal_actions(hand, seat) if asking else [],
         'raise_bounds': {'min': bounds[0], 'max': bounds[1]} if bounds else None,
-        'history': [_entry(e, seat) for e in hand.history],
+        'history': [_entry(e, seat, hand) for e in hand.history],
         'bankroll': bankroll,
         'time_bank_ms': bank_ms,
     }
 
 
-def _entry(e, seat):
+def _entry(e, seat, hand):
     out = {'street': e['street'], 'by': 'me' if e['seat'] == seat else 'opp', 'action': e['action']}
     if 'to' in e:
         out['to'] = e['to']
-    if 'card' in e:
+    # When both sacrifice, the sacrifices cancel and the cards stay in the
+    # hand, so a bot never learns which card the opponent offered.
+    if 'card' in e and (e['seat'] == seat or hand.sacrificed[e['seat']]):
         out['card'] = e['card']
     # A bot never learns why the opponent's action was forced.
     if e.get('forced') and e['seat'] == seat:

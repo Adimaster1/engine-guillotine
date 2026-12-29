@@ -312,19 +312,19 @@ def replay(h, hd):
             if choice != "k":
                 raise Bad(f"forced guillotine choice {choice} (the engine plays k)")
             count_forced(s, seg["forced"][s])
-        if choice == "k":
-            continue
-        if choice not in holes[s] and "??" not in holes[s]:
+        if choice != "k" and choice not in holes[s] and "??" not in holes[s]:
             raise Bad(f"{s} sacrificed {choice}, not a hole card (should have been written k)")
-        if choice in holes[s]:
-            holes[s].remove(choice)
-        else:
-            holes[s].remove("??")
-        stats["sacrifices"][s] += 1
-    cut = seg["a"] == "k" and seg["b"] == "k"
+    # Exactly one sacrifice saves the doomed card and takes that hole card.
+    # Both keeping, or both sacrificing (they cancel), cuts it.
+    givers = [s for s in "ab" if seg[s] != "k"]
+    cut = len(givers) != 1
     if seg["cut"] != cut:
-        raise Bad("the doomed card is cut exactly when both keep")
-    if cut:
+        raise Bad("the doomed card is cut unless exactly one player sacrifices")
+    if not cut:
+        s = givers[0]
+        holes[s].remove(seg[s] if seg[s] in holes[s] else "??")
+        stats["sacrifices"][s] += 1
+    else:
         stats["cut"] = True
         board = [c for c in board if c != doomed]
     folder = bet_round(take(), other, {"a": 0, "b": 0})

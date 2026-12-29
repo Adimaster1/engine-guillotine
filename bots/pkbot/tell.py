@@ -44,7 +44,7 @@ class Segment:
     b: str | None = None
     forced: dict = field(default_factory=dict)     # guillotine: seat -> forced letter or None
     doomed: str | None = None                      # guillotine: the doomed card
-    cut: bool | None = None                        # guillotine: True if it was cut (both kept)
+    cut: bool | None = None                        # guillotine: True if it was cut (both kept, or both sacrificed)
 
 
 @dataclass
@@ -129,8 +129,8 @@ def _segment(text, actor):
             raise TellError(f'bad guillotine segment {text!r}')
         a, fa, b, fb, mark, doomed = m.groups()
         cut = mark == '-'
-        if cut != (a == 'k' and b == 'k'):
-            raise TellError(f'guillotine segment {text!r}: the doomed card is cut exactly when both keep')
+        if cut != ((a == 'k') == (b == 'k')):
+            raise TellError(f'guillotine segment {text!r}: the doomed card is cut unless exactly one sacrifices')
         return Segment('guillotine', a=a, b=b, forced={'a': fa, 'b': fb}, doomed=doomed, cut=cut)
     seg, pos = Segment('bet'), 0
     while pos < len(text):

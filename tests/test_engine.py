@@ -272,3 +272,17 @@ def test_startup_failures_fold_every_hand(name, category, letter):
     assert set(forced(res, 'a')) == {letter}
     assert res.outcome['b'].category == 'ok'
     assert len(res.hands) == 4
+
+
+def test_cancelled_sacrifices_hide_the_opponents_card():
+    from tests.test_rules import check_down, deal
+    hand = check_down(deal('Qs Jc', 'Tc Th', 'Qd 8s 8c 4h 3d'))
+    both = rules.apply_guillotine(hand, {'a': Action('sacrifice', card='Jc'), 'b': Action('sacrifice', card='Th')})
+    v = view(both, 'a', 1, 0, 30000)
+    mine, theirs = [e for e in v['history'] if e['action'] == 'sacrifice']
+    assert mine == {'street': 5, 'by': 'me', 'action': 'sacrifice', 'card': 'Jc'}
+    assert theirs == {'street': 5, 'by': 'opp', 'action': 'sacrifice'}
+    assert v['cut_card'] == 'Qd' and v['my_sacrificed_card'] is None and v['opp_sacrificed_card'] is None
+    one = rules.apply_guillotine(hand, {'a': Action('keep'), 'b': Action('sacrifice', card='Th')})
+    assert [e for e in view(one, 'a', 1, 0, 30000)['history'] if e['action'] == 'sacrifice'] == \
+        [{'street': 5, 'by': 'opp', 'action': 'sacrifice', 'card': 'Th'}]

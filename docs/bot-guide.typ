@@ -62,16 +62,18 @@ in the order they were dealt): on `Kh 9h 5c 2h Ks`, `Kh` is doomed.
 Both players see the river and the doomed card, then choose at the same
 time, without seeing each other's choice: *keep* both hole cards, or
 *sacrifice* one hole card, of any rank or suit, to save the doomed card.
+Only a lone sacrifice saves it: if both sacrifice, the sacrifices cancel.
 
 #table(columns: (auto, auto, auto, auto), stroke: 0.5pt + luma(200), inset: 5pt,
   [*Choices*], [*Doomed card*], [*Board*], [*Hole cards left*],
   [both keep], [cut], [4 cards], [2 each],
   [one sacrifices], [saved for both], [5 cards], [1 for the sacrificer, 2 for the other],
-  [both sacrifice], [saved for both], [5 cards], [1 each],
+  [both sacrifice], [cut: the sacrifices cancel], [4 cards], [2 each],
 )
 
 A sacrificed card is shown to both players and leaves the hand; so does a
-cut card. Neither ever counts again. Then comes the river's betting round,
+cut card. When both sacrifice, both keep their cards, and neither learns
+which card the other offered. Neither ever counts again. Then comes the river's betting round,
 the last, with the big blind acting first as on every street after the
 flop. There is no folding, checking or betting in the guillotine phase.
 
@@ -89,7 +91,8 @@ showdown, so there is never an odd chip.
 An example: the board is `Qd 8s 8c 4h 3d`, so `Qd` is doomed. A holds
 `Qs Jc`, B holds `Tc Th`. If both keep, `Qd` is cut and B's tens and eights
 beat A's pair of eights. If A sacrifices `Jc`, the queen is saved and A's
-queens and eights win. If B sacrifices a ten to save it, A wins too.
+queens and eights win. If B sacrifices a ten to save it, A wins too. If
+both sacrifice, the sacrifices cancel, `Qd` is cut and B wins.
 
 = Your bot
 
@@ -184,8 +187,8 @@ bets_this_street = [e for e in current_state.history
   [`ActionCheck()`], [when `cost_to_call` is 0],
   [`ActionCall()`], [match the opponent's wager],
   [`ActionRaise(amount)`], [bet or raise *to* `amount`: your total wager this round, within `raise_bounds`],
-  [`ActionKeep()`], [guillotine phase: keep both cards (the doomed card is cut unless the opponent sacrifices)],
-  [`ActionSacrifice(card)`], [guillotine phase: give up this hole card to save the doomed card],
+  [`ActionKeep()`], [guillotine phase: keep both cards (the doomed card is cut unless the opponent alone sacrifices)],
+  [`ActionSacrifice(card)`], [guillotine phase: give up this hole card to save the doomed card (cancelled if the opponent sacrifices too)],
 )
 
 An illegal action (not in `legal_actions`, a raise outside the bounds, a
@@ -198,7 +201,8 @@ runs out of time or crashes. The log marks each of these with `!`.
 The question each time: is the doomed card worth more to you on the board
 than your weaker hole card is in your hand? Saving it costs you a card,
 and it helps the opponent too. Keeping cuts it, unless the opponent pays to
-save it.
+save it. And if you both try to save it, neither pays and it is cut anyway:
+a sacrifice only works when the opponent keeps.
 
 ```python
 from pkbot import ActionKeep, ActionSacrifice
@@ -224,7 +228,8 @@ move = choose(current_state)
 
 You learn what the opponent chose once the phase is over:
 `opp_sacrificed_card` and `cut_card` are set, and both choices are in
-`history`.
+`history`. After two cancelled sacrifices, both `*_sacrificed_card` are
+`None` and the opponent's `history` entry has no card.
 
 = Hand strength
 
@@ -361,7 +366,8 @@ hand number, who had the button, both players' hole cards (A then B), the
 actions, the board as dealt (a cut card included), A's net, and both
 players' thinking time in ms. Actions are one segment per street, split by
 `/`: `f` fold, `k` check, `c` call, `r60` raise to 60, and the guillotine
-phase between the turn and the river: `xk,k-Ks` (both kept, `Ks` was cut)
+phase between the turn and the river: `xk,k-Ks` (both kept, `Ks` was cut), `xJc,Th-Qd` (both
+sacrificed, the sacrifices cancelled, `Qd` was cut)
 or `xJc,k+Qd` (A gave up `Jc`, B kept, `Qd` was saved).
 `!i`, `!t` or `!x` after an action means the engine made it (illegal reply,
 out of time, crashed). Read logs in Python with `pkbot.tell`:

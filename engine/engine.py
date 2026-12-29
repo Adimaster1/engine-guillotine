@@ -150,9 +150,10 @@ class MatchResult:
             'time_ms': {s: sum(t[s] for t in self.time_ms) for s in rules.SEATS},
             'illegal': count(lambda e: e.get('forced') == 'i'),
             'timeouts': count(lambda e: e.get('forced') == 't'),
-            # Hands whose doomed card was cut (both kept).
+            # Hands whose doomed card was cut (both kept, or both sacrificed).
             'cuts': sum(h.cut is not None for h in self.hands),
-            'sacrifices': count(lambda e: e['action'] == rules.SACRIFICE),
+            # Sacrifices taken: a card given up to save the doomed card.
+            'sacrifices': {s: sum(h.sacrificed[s] is not None for h in self.hands) for s in rules.SEATS},
         }
 
 

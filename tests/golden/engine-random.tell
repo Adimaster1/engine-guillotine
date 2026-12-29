@@ -13,7 +13,7 @@
 10	B	5sTc Jh8h	f		+10	0,0
 11	A	5h2h Ah8h	r4213f		+20	0,0
 12	B	Th5h 5d6s	ck/kr3512c/kr1180c/xk,5d+Kd/r96c	6hKdQs 9s 8h	-4808	0,0
-13	A	Jc6c 7sTc	cr3916c/r99c/kr978r985c/x6c,7s+Ks/	9d3cKs 9c 3h	+0	0,0
+13	A	Jc6c 7sTc	cr3916c/r99c/kr978r985c/x6c,7s-Ks/	9d3cKs 9c 3h	+5000	0,0
 14	B	2c5c 9c9s	r959r2647c/r1889r2353f	QcKd8s	-4536	0,0
 15	A	9c8h Td9s	r3540c/kk/kr1117f	6hJh3s 2s	+3540	0,0
 16	B	4d7s 9s9h	ck/r2074f	QdJd6s	+20	0,0
@@ -22,14 +22,14 @@
 19	A	7cTh 7s3c	f		-10	0,0
 20	B	Ac9d QsKd	r2710c/r788f	7c4hTd	+2710	0,0
 21	A	4c9c 7c5s	cr3933r5000c///xk,k-Qc/	6d3s2s Qc 9h	+5000	0,0
-22	B	3d6s Qc8s	r3051r5000c///x3d,8s+Qh/	JhQh3s 6d Qd	-5000	0,0
+22	B	3d6s Qc8s	r3051r5000c///x3d,8s-Qh/	JhQh3s 6d Qd	+5000	0,0
 23	A	Jc4c 5d3c	cr3940c/kr582f	9s4s6c	+3940	0,0
 24	B	Jd5s Tc4c	cr1057f		+20	0,0
 25	A	KsJc 7sKd	cr2771f		-20	0,0
 26	B	5c7s Ad5s	ck/r1319f	Jh5h9c	+20	0,0
 27	A	4d6d Th3s	cr3781f		-20	0,0
 28	B	5d3s Jc5s	r2354c/kr87f	9dAdJh	-2354	0,0
-29	A	QcAs AhJd	r4465r5000c///xQc,Jd+Kc/	9h8cKc 4c 8s	+0	0,0
+29	A	QcAs AhJd	r4465r5000c///xQc,Jd-Kc/	9h8cKc 4c 8s	+5000	0,0
 30	B	TdJd 6h7c	ck/r2007c/kk/xk,k-Kd/kr2027r2973c	9h8s6c Kd 5c	-5000	0,0
 31	A	Jh6s 2sAs	r4194c/kr93f	Tc8sJd	+4194	0,0
 32	B	6h2s 4c7c	ck/kr2825c/r1487r2155f	AdJc3d 2h	-4332	0,0
@@ -41,4 +41,4 @@
 38	B	2c5s 8s7h	f		+10	0,0
 39	A	QcTh 3h7h	f		-10	0,0
 40	B	Ah9d Kh8h	ck/kr3143r4980f	Jd6cQs	+3163	0,0
-#= net=-17608,17608 hands=40 showdowns=9 time_ms=0,0 illegal=0,0 timeouts=0,0 cuts=5 sacrifices=3,5
+#= net=2392,-2392 hands=40 showdowns=9 time_ms=0,0 illegal=0,0 timeouts=0,0 cuts=8 sacrifices=0,2

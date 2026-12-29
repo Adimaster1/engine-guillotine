@@ -129,7 +129,7 @@ def replay(h, game):
                 step = Step(street, s, 'keeps' if card == 'k' else 'sacrifices', card=None if card == 'k' else card,
                             forced=seg.forced.get(s))
                 snap(step)
-            steps[-1].note = 'cut' if hand.cut else 'saved'
+            steps[-1].note = ('both sacrificed: cut' if seg.a != 'k' and seg.b != 'k' else 'cut') if hand.cut else 'saved'
             continue
         for a in seg.actions:
             before = hand.wager[a.by]
@@ -396,7 +396,7 @@ def stats(args, names):
     rows = [('net', net['a'], net['b']),
             ('net per 100 hands', round(100 * net['a'] / n, 1), round(100 * net['b'] / n, 1)),
             ('showdowns won', sum(h.net > 0 for h in shows), sum(h.net < 0 for h in shows))]
-    sac = {s: [h for h in hands if any(seg.kind == 'guillotine' and getattr(seg, s) != 'k' for seg in h.segments)]
+    sac = {s: [h for h in hands if any(seg.kind == 'guillotine' and getattr(seg, s) != 'k' and not seg.cut for seg in h.segments)]
            for s in 'ab'}
     rows.append(('hands sacrificed in', len(sac['a']), len(sac['b'])))
     rows.append(('net in those hands', sum(h.net for h in sac['a']), -sum(h.net for h in sac['b'])))

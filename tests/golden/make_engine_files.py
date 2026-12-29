@@ -26,7 +26,7 @@ FILES = [
     ('engine-keep', 'caller', 'caller', 40, 19, {}, Limits(),
      'two check/call bots that always keep: every showdown on a 4-card board'),
     ('engine-sacrifice', 'sacrificer', 'sacrificer', 40, 23, {}, Limits(),
-     'two check/call bots that always sacrifice: 5-card boards, 1 hole card each'),
+     'two check/call bots that always sacrifice: the sacrifices cancel, 4-card boards, 2 hole cards each'),
     ('engine-random', 'randbot', 'randbot', 40, 8, {'PKB_TEST_SEED': '8'}, Limits(),
      'random legal play: raises, all-ins, sacrifices by one seat and by both'),
     ('engine-faults', 'garbage', 'slow', 12, 3, {'PKB_TEST_SLEEP': '0.15'}, Limits(per_action_ms=100, bank_ms=1500),
