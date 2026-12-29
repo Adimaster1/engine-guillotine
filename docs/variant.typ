@@ -25,7 +25,7 @@ hole card to save it. Then comes the final betting round.
   note[#key[New: the sacrifice]\ give up a hole card to save the doomed card, for both players; two sacrifices cancel],
 )
 
-The competition itself (schedule, limits, uploads, ladder, finals) is on
+The competition itself (schedule, limits, uploads, ladder, results) is on
 the event site. How to write the bot is in the kit's bot guide.
 
 = A match
