@@ -4,14 +4,21 @@
    it in `hello`, and the worker refuses jobs whose `engine` differs (the
    platform repo's `contracts/queue.md`, worker loop step 4), so the
    coordinator's engine version must be the same string.
-2. Run the release checks locally:
+2. Rebuild the PDFs participants read, if their sources changed
+   (`dev/docs/*.typ`; needs the test extra's `typst`):
+
+   ```sh
+   python -c "import typst; typst.compile('dev/docs/bot-guide.typ', output='docs/bot-guide.pdf'); typst.compile('dev/docs/variant.typ', output='docs/variant.pdf')"
+   ```
+
+3. Run the release checks locally:
 
    ```sh
    PKB_FUZZ_MATCHES=10000 python -m pytest -q
    python -m build && python -m twine check --strict dist/*
    ```
 
-3. Commit, then tag and push: `git tag v1.0.0-rc1 && git push origin v1.0.0-rc1`.
+4. Commit, then tag and push: `git tag v1.0.0-rc1 && git push origin v1.0.0-rc1`.
    `.github/workflows/release.yml` checks the tag against `VERSION`, runs
    the tests with the full fuzz, builds, and publishes: pre-releases (rc,
    beta, alpha, dev) to TestPyPI, final versions to PyPI.

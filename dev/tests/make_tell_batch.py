@@ -3,14 +3,14 @@ Writes a batch of engine-made TELL logs for cross-checks (G1: S5's rule
 checker, S4's parser): real engine and TellWriter, bots in threads with
 random legal play, junk replies, stale replies, timeouts and crashes.
 
-    python tests/make_tell_batch.py <out folder> [matches=1000] [hands=200]
+    python dev/tests/make_tell_batch.py <out folder> [matches=1000] [hands=200]
 '''
 import random
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parent), str(HERE.parent / 'bots')]
+sys.path[:0] = [str(HERE), str(HERE.parents[1]), str(HERE.parents[1] / 'bots')]
 
 from fuzz_support import ThreadLauncher, fuzz_bot  # noqa: E402
 

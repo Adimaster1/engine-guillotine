@@ -1,5 +1,5 @@
 '''
-The bot guide (docs/bot-guide.typ): every Python block runs, every bot in
+The bot guide (dev/docs/bot-guide.typ): every Python block runs, every bot in
 it plays, every ./dealer line parses, and the guide compiles with Typst
 when the typst package is installed.
 '''
@@ -15,7 +15,7 @@ import pkbot
 from engine.engine import run_match
 from engine.rules import Game
 from pkbot import house
-from tools import cli
+from engine import cli
 
 HERE = Path(__file__).resolve().parent
 GUIDE = HERE.parent / 'docs' / 'bot-guide.typ'
@@ -77,7 +77,7 @@ def test_dealer_lines_parse(line):
 def test_ci_installs_the_test_extra():
     # The typst pin lives only in pyproject's test extra.
     for workflow in ('ci.yml', 'release.yml'):
-        assert '".[test]"' in (HERE.parent / '.github' / 'workflows' / workflow).read_text()
+        assert '".[test]"' in (HERE.parents[1] / '.github' / 'workflows' / workflow).read_text()
 
 
 def test_guide_compiles(tmp_path):
@@ -85,3 +85,9 @@ def test_guide_compiles(tmp_path):
     out = tmp_path / 'guide.pdf'
     typst.compile(str(GUIDE), output=str(out))
     assert out.stat().st_size > 10000
+
+
+def test_the_kit_ships_the_pdfs():
+    # Participants read these, not the Typst sources (dev/docs/RELEASING.md, step 2).
+    for name in ('bot-guide.pdf', 'variant.pdf'):
+        assert (HERE.parents[1] / 'docs' / name).read_bytes().startswith(b'%PDF')

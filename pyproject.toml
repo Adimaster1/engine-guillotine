@@ -20,26 +20,26 @@ dependencies = [
 test = ["pytest>=8", "typst==0.13.2"]   # typst: tests compile the bot guide
 
 [project.scripts]
-dealer = "tools.cli:main"
+dealer = "engine.cli:main"
 
 [tool.hatch.version]
 path = "VERSION"
 pattern = "(?P<version>\\S+)"
 
 [tool.hatch.build.targets.wheel]
-# Same import names as a clone: `engine`, `pkbot` (from bots/), `tools`.
-packages = ["engine", "bots/pkbot", "tools"]
+# Same import names as a clone: `engine` (with the CLI), `pkbot` (from bots/).
+packages = ["engine", "bots/pkbot"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "VERSION" = "pkbot/VERSION"
 # What `dealer new` copies for pip users.
-"bots/my_bot.py" = "tools/templates/my_bot.py"
-"bots/example.py" = "tools/templates/example.py"
-"config.py" = "tools/templates/config.py"
+"bots/my_bot.py" = "engine/templates/my_bot.py"
+"bots/example.py" = "engine/templates/example.py"
+"config.py" = "engine/templates/config.py"
 
 [tool.hatch.build.targets.sdist]
-include = ["engine", "bots", "tools", "tests", "docs", "config.py", "VERSION", "requirements.txt", "dealer", "dealer.cmd", "LICENSE", "README.md"]
+include = ["engine", "bots", "dev", "docs", "config.py", "VERSION", "requirements.txt", "dealer", "dealer.cmd", "LICENSE", "README.md"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["dev/tests"]
 pythonpath = [".", "bots"]

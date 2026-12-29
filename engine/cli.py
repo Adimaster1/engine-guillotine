@@ -12,12 +12,79 @@ import sys
 from pathlib import Path
 
 KIT_ROOT = Path(__file__).resolve().parent.parent
+VENV = KIT_ROOT / '.venv'
+PYTHON = (3, 12)
+CLONE_DEALER = '.\\dealer' if os.name == 'nt' else './dealer'   # how a clone runs it (PowerShell needs .\)
 
 # The wrappers run this file as a script; the pip entry point imports it.
 RUN_AS_SCRIPT = __name__ == '__main__'
 
+
+# --- setup: runs on any Python 3, before the kit's imports need 3.12 -----------
+
+
+def venv_python():
+    return VENV / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+
+
+def find_python():
+    '''
+    A command that runs Python 3.12 or later: this one, else one on the PATH.
+    '''
+    candidates = [[sys.executable]] if sys.version_info >= PYTHON else []
+    if os.name == 'nt':
+        candidates += [['py', '-3.12'], ['py', '-3.13'], ['py', '-3']]
+    else:
+        candidates += [[name] for name in ('python3.12', 'python3.13', 'python3')]
+    check = 'import sys; sys.exit(sys.version_info < (3, 12))'
+    for cmd in candidates:
+        if shutil.which(cmd[0]) and subprocess.run([*cmd, '-c', check], capture_output=True).returncode == 0:
+            return cmd
+    return None
+
+
+def install_requirements():
+    return subprocess.run([str(venv_python()), '-m', 'pip', 'install', '-q', '--disable-pip-version-check', '-r',
+                           str(KIT_ROOT / 'requirements.txt')]).returncode
+
+
+def cmd_setup(args=None):
+    '''
+    Makes the kit's own Python environment, .venv, and installs the kit's
+    packages into it. The wrappers use .venv from then on: nothing to activate.
+    '''
+    if not RUN_AS_SCRIPT:
+        print('A pip install needs no setup: run  dealer new my-bot')
+        return 0
+    if not venv_python().exists():
+        python = find_python()
+        if python is None:
+            print('dealer setup needs Python 3.12. Install it from https://www.python.org/downloads/ '
+                  '(Windows: tick "Add python.exe to PATH"), open a new terminal and run setup again.')
+            return 1
+        print(f'Making {VENV.name}/ (the kit\'s own Python environment) ...', flush=True)
+        if subprocess.run([*python, '-m', 'venv', str(VENV)]).returncode != 0:
+            return 1
+    print('Installing the kit\'s packages (a minute or two the first time) ...', flush=True)
+    if install_requirements() != 0:
+        print('Installing failed: check your internet connection and run setup again '
+              f'(if it keeps failing, delete the {VENV.name} folder first).')
+        return 1
+    print(f'Ready. Try:  {CLONE_DEALER} play bots/my_bot.py house:caller')
+    return 0
+
+
 if RUN_AS_SCRIPT:
+    if sys.argv[1:2] == ['setup']:
+        sys.exit(cmd_setup())
+    if sys.version_info < PYTHON:
+        sys.exit(f'dealer needs Python 3.12 or later, and this is {sys.version.split()[0]}.\n'
+                 f'Run  {CLONE_DEALER} setup  once: it makes the kit\'s own environment, which dealer then uses.')
     # Run from a clone: make `engine` and `pkbot` importable as in a pip install.
+    # Python put this file's folder, engine/, first on the path: drop it, so
+    # `engine` is the package and not engine/engine.py.
+    here = Path(__file__).resolve().parent
+    sys.path[:] = [p for p in sys.path if not p or Path(p).resolve() != here]
     for path in (KIT_ROOT, KIT_ROOT / 'bots'):
         if str(path) not in sys.path:
             sys.path.insert(0, str(path))
@@ -37,9 +104,9 @@ def install_kind():
 
 def dealer_command():
     '''
-    How the user runs dealer here: ./dealer in a clone on macOS or Linux, else dealer.
+    How the user runs dealer here: ./dealer (.\\dealer on Windows) in a clone, dealer after pip.
     '''
-    return './dealer' if install_kind() == 'clone' and os.name != 'nt' else 'dealer'
+    return CLONE_DEALER if install_kind() == 'clone' else 'dealer'
 
 
 def pip_update_command():
@@ -203,12 +270,12 @@ def cmd_check(args):
 
 
 def cmd_read(args):
-    from tools import reader
+    from engine import reader
     return reader.read(args, load_config()['MY_NAMES'])
 
 
 def cmd_stats(args):
-    from tools import reader
+    from engine import reader
     return reader.stats(args, load_config()['MY_NAMES'])
 
 
@@ -231,6 +298,11 @@ def cmd_update(args):
         print('git pull failed: commit or stash your changes to kit files (your bots/ are yours), then retry.')
         return 1
     subprocess.run([git, '-C', str(KIT_ROOT), 'log', '--oneline', '--no-decorate', f'{before}..HEAD'])
+    changed = subprocess.run([git, '-C', str(KIT_ROOT), 'diff', '--name-only', before, 'HEAD'],
+                             capture_output=True, text=True).stdout.split()
+    if 'requirements.txt' in changed and venv_python().exists():
+        print('The kit\'s packages changed: installing ...', flush=True)
+        return 1 if install_requirements() != 0 else 0
     return 0
 
 
@@ -305,6 +377,7 @@ def build_parser():
     p.add_argument('--by-street', action='store_true')
     p.set_defaults(func=cmd_stats)
 
+    sub.add_parser('setup', help="once, after cloning: the kit's own Python environment").set_defaults(func=cmd_setup)
     sub.add_parser('version', help='kit version and which copy is running').set_defaults(func=cmd_version)
     sub.add_parser('update', help='get the latest kit release').set_defaults(func=cmd_update)
     p = sub.add_parser('new', help='a new bot folder (for pip installs)')

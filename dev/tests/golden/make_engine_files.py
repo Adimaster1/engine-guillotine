@@ -3,7 +3,7 @@ Makes the engine-made TELL golden files (contracts/tell-golden/engine-*.tell)
 by playing real matches with the test bots. Timing is real, so a rerun gives
 different times and the same everything else for the seeded bots.
 
-    python tests/golden/make_engine_files.py <out folder> [file names...]
+    python dev/tests/golden/make_engine_files.py <out folder> [file names...]
 
 Then run the contract's check.py --write there for the .expected.json files.
 '''
@@ -11,7 +11,7 @@ import os
 import sys
 from pathlib import Path
 
-KIT = Path(__file__).resolve().parents[2]
+KIT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(KIT), str(KIT / 'bots')]
 
 from engine import tell  # noqa: E402
@@ -19,7 +19,7 @@ from engine.engine import run_match  # noqa: E402
 from engine.limits import Limits  # noqa: E402
 from engine.rules import Game  # noqa: E402
 
-BOTS = KIT / 'tests' / 'bots'
+BOTS = KIT / 'dev' / 'tests' / 'bots'
 
 FILES = [
     # name, A, B, hands, seed, env, limits, what it covers

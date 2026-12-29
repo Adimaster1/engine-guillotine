@@ -1,7 +1,7 @@
 '''
 Engine tests: views against contracts/bot-view.md's examples, the message
 stream a bot sees, limits and forced actions, startup failures, transports.
-Bots are the raw-protocol ones in tests/bots/.
+Bots are the raw-protocol ones in dev/tests/bots/.
 '''
 import json
 import sys
@@ -36,7 +36,7 @@ def forced(result, seat):
 # --- views: the contract's examples -------------------------------------------
 
 # The deals behind the examples (A's holes, B's holes, board): the golden
-# TELL files they were made from (tests/golden/make_view_examples.py).
+# TELL files they were made from (dev/tests/golden/make_view_examples.py).
 GOLDEN_DIR = HERE / 'golden'
 
 
@@ -275,7 +275,7 @@ def test_startup_failures_fold_every_hand(name, category, letter):
 
 
 def test_cancelled_sacrifices_hide_the_opponents_card():
-    from tests.test_rules import check_down, deal
+    from test_rules import check_down, deal
     hand = check_down(deal('Qs Jc', 'Tc Th', 'Qd 8s 8c 4h 3d'))
     both = rules.apply_guillotine(hand, {'a': Action('sacrifice', card='Jc'), 'b': Action('sacrifice', card='Th')})
     v = view(both, 'a', 1, 0, 30000)

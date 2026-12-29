@@ -2,11 +2,11 @@
 Writes the hand-made TELL golden files (tell-example, guillotine) by scripting
 hands through rules.py. check.py replays them independently.
 
-    python tests/golden/make_hand_files.py <out folder>
+    python dev/tests/golden/make_hand_files.py <out folder>
 '''
 import sys
 from pathlib import Path
-KIT = Path(__file__).resolve().parents[2]; OUT = Path(sys.argv[1])
+KIT = Path(__file__).resolve().parents[3]; OUT = Path(sys.argv[1])
 sys.path[:0] = [str(KIT), str(KIT / 'bots')]
 from engine import rules, tell
 from engine.rules import Action

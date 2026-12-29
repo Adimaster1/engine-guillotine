@@ -1,5 +1,5 @@
 // The bot guide. Every ```python block here runs in the kit's tests
-// (tests/test_docs.py): blocks with run_bot(...) play hands against a house
+// (dev/tests/test_docs.py): blocks with run_bot(...) play hands against a house
 // bot, the rest run as snippets with `state` and `game_info` defined. Every
 // ./dealer line in a ```sh block must parse.
 
@@ -27,15 +27,17 @@ the server.)
 
 ```sh
 git clone <the kit repo> engine-guillotine && cd engine-guillotine
-python3.12 -m venv .venv && source .venv/bin/activate
-python -m pip install -r requirements.txt
+./dealer setup
 ./dealer play bots/my_bot.py house:caller --hands 200
 ./dealer read logs/<the log it names>
 ./dealer check bots/my_bot.py
 ```
 
-On Windows use `py -3.12 -m venv .venv`, `.venv\Scripts\Activate.ps1` and
-`.\dealer` instead of `./dealer`. With pip instead of a clone:
+You need Python 3.12 (#link("https://www.python.org/downloads/")[python.org]).
+`./dealer setup` runs once: it makes the kit's own Python environment
+(`.venv`) and installs what the kit needs, and `dealer` uses it from then
+on. On Windows type `.\dealer` instead of `./dealer`.
+With pip instead of a clone:
 
 ```sh
 pip install istc-pkbots-guillotine

@@ -1,45 +1,66 @@
 # ISTC Pokerbots: Guillotine Hold'em kit
 
-The engine, the `pkbot` package and the `dealer` tool for the ISTC
-Pokerbots Mock (All-Nighter Edition).
+Everything you need to write a poker bot for the ISTC Pokerbots Mock
+(All-Nighter Edition) and play it on your own computer.
+
+**You only work in `bots/`.** Your bot is `bots/my_bot.py`, and that file
+is the one you upload. Everything else is the kit: leave it as it is.
 
 ## Start
 
-Python 3.12. Use a virtual environment, so the kit's packages stay
-separate from everything else.
+You need Python 3.12 ([python.org/downloads](https://www.python.org/downloads/);
+on Windows, tick "Add python.exe to PATH" when installing) and git.
 
 macOS and Linux:
 
 ```sh
-git clone <this repo> && cd engine-guillotine
-python3.12 -m venv .venv && source .venv/bin/activate
-python -m pip install -r requirements.txt
-./dealer version
+git clone https://github.com/ISTC27/engine-guillotine.git
+cd engine-guillotine
+./dealer setup
+./dealer play bots/my_bot.py house:caller
 ```
 
 Windows (PowerShell):
 
 ```powershell
-git clone <this repo>; cd engine-guillotine
-py -3.12 -m venv .venv; .venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-.\dealer version
+git clone https://github.com/ISTC27/engine-guillotine.git
+cd engine-guillotine
+.\dealer setup
+.\dealer play bots/my_bot.py house:caller
 ```
 
-Activate the venv again in each new terminal. Write your bot in `bots/my_bot.py`; you upload only that file.
+`setup` runs once. It gives the kit its own Python environment (`.venv`)
+and installs what the kit needs there; `dealer` uses it from then on.
 
-Want `dealer` from any folder? Add this folder to your `PATH`, or
-`pip install istc-pkbots-guillotine` and run `dealer new my-bot`.
+Then read **`docs/bot-guide.pdf`** (how to write a bot) and
+**`docs/variant.pdf`** (the game's rules).
 
-## Layout
+## What's here
 
-| Path | What it is |
+| | |
 |---|---|
-| `bots/` | your bot, the examples and `pkbot` (keep `pkbot` next to your bot); the game's rules are `pkbot/rules.py`, so bots can simulate with them |
-| `engine/` | the match runner (`engine.rules` is that same rules module) |
-| `tools/cli.py` | what `dealer` runs |
-| `config.py` | local defaults; command line flags override them |
-| `logs/` | match logs (`.tell`) |
-| `docs/` | rulebook and bot guide |
+| `bots/` | **yours**: `my_bot.py` (the one you upload), `example.py`, and any other bots you write. `pkbot/` in here is the library your bots import: keep it next to them, don't edit it |
+| `docs/` | the bot guide and the rulebook (PDF) |
+| `logs/` | your match logs, one `.tell` file per match |
+| `config.py` | your local settings (hands per match, ...) |
+| `dealer` | the tool you run (`dealer.cmd` on Windows) |
+| `engine/` | the game engine, the same code the server runs |
+| `dev/` | for the organisers: tests and document sources. You can ignore it |
+
+## dealer
+
+```sh
+./dealer play bots/my_bot.py house:caller     # one match; also house:random, house:tight, or another bot file
+./dealer bench bots/my_bot.py bots/example.py # 10 matches, seats swapped
+./dealer read logs/<match>.tell               # a match, hand by hand
+./dealer stats logs/<match>.tell              # the match summary
+./dealer check bots/my_bot.py                 # the server's upload checks
+./dealer update                               # the latest kit, during the event
+```
+
+`./dealer <command> --help` lists the options.
+
+Prefer pip? `pip install istc-pkbots-guillotine`, then `dealer new my-bot`
+makes the same folder.
 
 MIT licence.

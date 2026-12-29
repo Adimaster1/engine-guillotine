@@ -3,7 +3,7 @@ Makes the Examples of contracts/bot-view.md and bot-view-examples.json by
 replaying the golden TELL files through rules.py and engine/view.py from
 one seat's side.
 
-    python tests/golden/make_view_examples.py <out folder>
+    python dev/tests/golden/make_view_examples.py <out folder>
 
 Writes examples.md (paste it over the contract's Examples section) and
 bot-view-examples.json.
@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-KIT = Path(__file__).resolve().parents[2]
+KIT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(KIT), str(KIT / 'bots')]
 
 from engine import rules  # noqa: E402

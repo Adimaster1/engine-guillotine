@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 
 import pkbot
-from tools import cli
+from engine import cli
 
-KIT_ROOT = Path(__file__).resolve().parent.parent
+KIT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_version_matches_file():
@@ -21,8 +21,8 @@ def test_version_command(capsys):
 
 
 def test_cli_runs_as_script():
-    # What ./dealer and dealer.cmd do: run tools/cli.py directly, no install.
-    out = subprocess.run([sys.executable, str(KIT_ROOT / 'tools' / 'cli.py'), 'version'],
+    # What ./dealer and dealer.cmd do: run engine/cli.py directly, no install.
+    out = subprocess.run([sys.executable, str(KIT_ROOT / 'engine' / 'cli.py'), 'version'],
                          capture_output=True, text=True, check=True).stdout
     assert f'{pkbot.__version__} (clone)' in out
 

@@ -19,7 +19,7 @@ from pkbot import (ActionCall, ActionCheck, ActionFold, ActionKeep, ActionRaise,
 from pkbot.runner import Runner, encode, parse_args
 
 HERE = Path(__file__).resolve().parent
-KIT = HERE.parent
+KIT = HERE.parents[1]
 EXAMPLES = {(m['type'], m['seq']): m for m in
             json.loads((HERE / 'golden' / 'bot-view-examples.json').read_text())['messages']}
 

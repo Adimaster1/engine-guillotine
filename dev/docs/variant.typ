@@ -1,5 +1,5 @@
 // Guillotine Hold'em: the game, for the kit (docs/variant.pdf).
-// Build: typst compile --root docs docs/variant.typ docs/variant.pdf
+// Build: typst compile --root dev/docs dev/docs/variant.typ docs/variant.pdf
 // Sources: VARIANT.md, contracts/bot-view.md. The competition rules and the
 // ratings explainer are web pages (rules.md, ratings.md).
 

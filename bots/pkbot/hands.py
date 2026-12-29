@@ -23,7 +23,7 @@ import eval7
 
 # 'eval52' (S5's evaluator, pinned in requirements.txt and pyproject.toml)
 # since S1.12; 'eval7' is eval7 with the fix below, kept as the cross-check.
-# The two order and tie hands identically (tests/test_hands.py); their
+# The two order and tie hands identically (dev/tests/test_hands.py); their
 # numbers differ.
 SCORER = 'eval52'
 

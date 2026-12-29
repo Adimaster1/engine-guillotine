@@ -12,10 +12,10 @@ from engine.engine import run_match
 from engine.rules import Game
 from pkbot import house
 from pkbot import tell as reader
-from tools import cli
+from engine import cli
 
 HERE = Path(__file__).resolve().parent
-KIT = HERE.parent
+KIT = HERE.parents[1]
 GOLDEN = HERE / 'golden'
 EXAMPLE = GOLDEN / 'tell-example.tell'
 
