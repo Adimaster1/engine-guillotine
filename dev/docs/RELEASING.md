@@ -4,13 +4,15 @@
    it in `hello`, and the worker refuses jobs whose `engine` differs (the
    platform repo's `contracts/queue.md`, worker loop step 4), so the
    coordinator's engine version must be the same string.
-2. Rebuild `docs/bot-guide.pdf` if `dev/docs/bot-guide.typ` changed
-   (needs the test extra's `typst`). Don't rebuild `docs/variant.pdf`: it is
-   the LaTeX problem statement, made outside this repo; `dev/docs/variant.typ`
-   is the Typst version the rulebook checks read.
+2. Rebuild the PDFs if their sources changed (needs the test extra's
+   `typst`): `docs/bot-guide.pdf` from `dev/docs/bot-guide.typ`, and
+   `docs/variant.pdf` from `dev/docs/problem-statement.typ` (the problem
+   statement in the LaTeX look the organiser's partner made, rebuilt in
+   Typst with the hand rankings added). `dev/docs/variant.typ` is the other
+   Typst version, the one the rulebook checks read; keep the two in step.
 
    ```sh
-   python -c "import typst; typst.compile('dev/docs/bot-guide.typ', output='docs/bot-guide.pdf')"
+   python -c "import typst; typst.compile('dev/docs/bot-guide.typ', output='docs/bot-guide.pdf'); typst.compile('dev/docs/problem-statement.typ', output='docs/variant.pdf')"
    ```
 
 3. Run the release checks locally:
