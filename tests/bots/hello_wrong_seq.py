@@ -5,5 +5,5 @@ import _proto
 
 sock = _proto.connect(sys.argv)
 sock.makefile('rb').readline()
-_proto.send(sock, {'seq': 1, 'protocol': 1})
+_proto.send(sock, {'seq': 1, 'protocol': 2})
 time.sleep(30)

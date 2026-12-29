@@ -51,9 +51,9 @@ def replay(h, game):
     head = holes['a'] + holes['b'] + h['board']
     hand = rules.new_hand(game, h['button'].lower(), tuple(head) + tuple(c for c in rules.DECK if c not in head))
     for seg in h['segments']:
-        if seg['kind'] == 'sacrifice':
+        if seg['kind'] == 'guillotine':
             choice = {s: Action('keep') if seg[s] == 'k' else Action('sacrifice', card=seg[s]) for s in 'ab'}
-            hand = rules.play_sacrifice(hand, choice, seg['forced'])
+            hand = rules.play_guillotine(hand, choice, seg['forced'])
         for a in seg.get('actions', []):
             hand = rules.play_bet(hand, Action(a['action'], to=a.get('to')), a.get('forced'))
     return hand
@@ -94,7 +94,7 @@ def test_writer_reproduces_golden_file(path):
 def test_board_groups_and_net_sign():
     assert tell.board([]) == ''
     assert tell.board(['2c', '7d', '9h']) == '2c7d9h'
-    assert tell.board(['2c', '7d', '9h', 'Ks', '3s', '8c']) == '2c7d9h Ks 3s 8c'
+    assert tell.board(['2c', '7d', '9h', 'Ks', '3s']) == '2c7d9h Ks 3s'
     assert tell.clean_name('Ann\tLee\nX') == 'Ann Lee X'
     assert tell.clean_name('  Ann  Lee ') == 'Ann Lee' and tell.clean_name(' ') == '?'
     with pytest.raises(ValueError):
@@ -122,7 +122,10 @@ def test_engine_logs_round_trip_and_pass_the_checker(tmp_path, monkeypatch):
     assert match.header['seed'] == 21 and match.header['versions'] == {'a': 1, 'b': 2}
     assert match.footer == result.stats()
     for parsed, hand, ms in zip(match.hands, result.hands, result.time_ms):
-        assert parsed.net == hand.net['a'] and parsed.board == list(hand.board) and parsed.time_ms == ms
+        assert parsed.net == hand.net['a'] and parsed.board == list(hand.dealt_board) and parsed.time_ms == ms
+        assert parsed.final_board == list(hand.board)
+        g = parsed.guillotine
+        assert (g.doomed, g.cut) == (hand.doomed, hand.cut is not None) if g else hand.doomed is None
         assert parsed.holes == {s: list(hand.dealt[s]) for s in 'ab'}
         forced = [e.get('forced') for e in hand.history if e['action'] not in ('blind', 'keep', 'sacrifice')]
         assert [a.forced for seg in parsed.segments for a in seg.actions] == forced
@@ -154,13 +157,19 @@ def test_gzip_crlf_and_unfinished_files(tmp_path):
 
 
 @pytest.mark.parametrize('text, error', [
-    ('#!tell 2 match=m engine=1 hands=1 stack=5 sb=1 bb=2\n#a A\n#b B\n', 'version 2'),
+    ('#!tell 1 match=m engine=1 hands=1 stack=5 sb=1 bb=2\n#a A\n#b B\n', 'version 1'),
     ('hello\n', 'not a TELL file'),
-    ('#!tell 1 match=m engine=1 hands=1 stack=5 sb=1 bb=2\n#b B\n', "'#a <name>'"),
-    ('#!tell 1 match=m engine=1 hands=1 stack=5 sb=1 bb=2\n#a A\n#b B\n1\tA\tAsKd 8h7c\tq\t\t+0\t1,1\n', 'bad action'),
-    ('#!tell 1 match=m engine=1 hands=1 stack=5 sb=1 bb=2\n#a A\n#b B\n1\tA\tAsKdQh \tf\t\t+0\t1,1\n', 'two cards'),
-    ('#!tell 1 match=m engine=1 hands=1 stack=5 sb=1 bb=2\n#a A\n#b B\n#= hands=0\n1\tA\tAsKd 8h7c\tf\t\t-10\t1,1\n',
+    ('#!tell 2 match=m engine=1 hands=1 stack=5 sb=1 bb=2\n#b B\n', "'#a <name>'"),
+    ('#!tell 2 match=m engine=1 hands=1 stack=5 sb=1 bb=2\n#a A\n#b B\n1\tA\tAsKd 8h7c\tq\t\t+0\t1,1\n', 'bad action'),
+    ('#!tell 2 match=m engine=1 hands=1 stack=5 sb=1 bb=2\n#a A\n#b B\n1\tA\tAsKdQh \tf\t\t+0\t1,1\n', 'two cards'),
+    ('#!tell 2 match=m engine=1 hands=1 stack=5 sb=1 bb=2\n#a A\n#b B\n#= hands=0\n1\tA\tAsKd 8h7c\tf\t\t-10\t1,1\n',
      'after the footer'),
+    ('#!tell 2 match=m engine=1 hands=1 stack=5 sb=1 bb=2\n#a A\n#b B\n'
+     '1\tA\tQsJc TcTh\tck/kk/kk/xk,k+Qd/kk\tQd8s8c 4h 3d\t-20\t1,1\n', 'cut exactly when both keep'),
+    ('#!tell 2 match=m engine=1 hands=1 stack=5 sb=1 bb=2\n#a A\n#b B\n'
+     '1\tA\tQsJc TcTh\tck/kk/kk/xk,k-8s/kk\tQd8s8c 4h 3d\t-20\t1,1\n', 'not the doomed card'),
+    ('#!tell 2 match=m engine=1 hands=1 stack=5 sb=1 bb=2\n#a A\n#b B\n'
+     '1\tA\tQsJc TcTh\tck/kk/kk/xk,k/kk\tQd8s8c 4h 3d\t-20\t1,1\n', 'bad guillotine segment'),
     (b'\xff\xfe not text', 'not a readable'),
 ])
 def test_parse_errors(tmp_path, text, error):

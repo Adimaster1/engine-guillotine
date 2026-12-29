@@ -28,7 +28,7 @@ class BaseBot:
     def get_move(self, game_info: GameInfo, current_state: PokerState) -> Action:
         '''
         Called every time your bot must act: return one of
-        current_state.legal_actions. In a sacrifice phase that is ActionKeep()
-        or ActionSacrifice(card).
+        current_state.legal_actions. In the guillotine phase that is ActionKeep()
+        or ActionSacrifice(card), card one of current_state.my_hand.
         '''
         raise NotImplementedError('get_move')

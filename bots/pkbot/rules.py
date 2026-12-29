@@ -1,17 +1,23 @@
 '''
-Blood Sacrifice Hold'em: the only implementation of the game (VARIANT.md).
+Guillotine Hold'em: the only implementation of the game (VARIANT.md).
 The engine runs it (as engine.rules, the same module) and bots can import
 it to simulate: `from pkbot import rules`.
 
 Everything here is a pure function of immutable values. A hand is a `Hand`;
-`apply_bet` and `apply_sacrifice` return a new `Hand` and never change the
+`apply_bet` and `apply_guillotine` return a new `Hand` and never change the
 one they were given, so bots can simulate from any state safely.
 
 Seats are 'a' and 'b'. Cards are two characters, rank `23456789TJQKA` then
 suit `cdhs`. A hand waits on one of three things, given by `hand.phase`:
-  'bet'        `hand.to_act` must bet (apply_bet)
-  'sacrifice'  both seats choose at once (apply_sacrifice)
-  'over'       chips have moved; `hand.net` holds the result
+  'bet'         `hand.to_act` must bet (apply_bet)
+  'guillotine'  both seats choose at once: keep, or sacrifice a hole card
+                (apply_guillotine)
+  'over'        chips have moved; `hand.net` holds the result
+
+The river is dealt with no betting before the guillotine phase. Its doomed
+card (the highest board card, the first dealt on a tie) is cut from the
+board unless a player sacrifices a hole card, which saves it for both.
+The river's betting round, the last, comes after.
 '''
 import hashlib
 from dataclasses import dataclass, replace
@@ -19,10 +25,10 @@ from types import MappingProxyType
 
 RANKS = '23456789TJQKA'
 SUITS = 'cdhs'
-RED = frozenset('hd')
 DECK = tuple(r + s for r in RANKS for s in SUITS)
 DECK_SET = frozenset(DECK)
 SEATS = ('a', 'b')
+RIVER = 5   # board cards once the river is dealt
 
 FOLD, CHECK, CALL, RAISE, KEEP, SACRIFICE = 'fold', 'check', 'call', 'raise', 'keep', 'sacrifice'
 
@@ -31,8 +37,20 @@ def other(seat):
     return 'b' if seat == 'a' else 'a'
 
 
-def is_red(card):
-    return card[1] in RED
+def rank(card):
+    return RANKS.index(card[0])
+
+
+def doomed_card(board):
+    '''
+    The highest-ranked card of `board` (ace high), the first dealt on a tie.
+    `board` is in deal order, flop cards as dealt.
+    '''
+    best = board[0]
+    for card in board[1:]:
+        if rank(card) > rank(best):   # strictly higher, so a tie keeps the earlier card
+            best = card
+    return best
 
 
 @dataclass(frozen=True)
@@ -51,7 +69,7 @@ class Game:
 class Action:
     kind: str
     to: int | None = None      # raise: total wager for the round
-    card: str | None = None    # sacrifice: the red hole card given up
+    card: str | None = None    # sacrifice: the hole card given up
 
 
 @dataclass(frozen=True)
@@ -60,13 +78,16 @@ class Hand:
     button: str                # seat with the button: posts the small blind, acts first pre-flop
     holes: dict                # seat -> tuple of remaining hole cards (all dicts here are read-only)
     deck: tuple                # board cards still to come, in deal order
-    board: tuple = ()
+    board: tuple = ()          # the board in play, in deal order: 4 cards once the doomed card is cut
+    dealt_board: tuple = ()    # every board card dealt, in deal order, a cut card included
     phase: str = 'bet'
     to_act: str | None = None
     put: dict = None           # seat -> chips in the pot this hand
     wager: dict = None         # seat -> chips put in this betting round
     acted: int = 0             # actions so far this betting round
     sacrificed: dict = None    # seat -> card given up, or None
+    doomed: str | None = None  # the river's doomed card, from the guillotine phase on
+    cut: str | None = None     # the doomed card if it was cut (both kept), else None
     history: tuple = ()        # dicts: street, seat, action, and to / card / forced
     net: dict | None = None    # seat -> chips won (+) or lost (-), once over
     showdown: bool = False
@@ -85,24 +106,10 @@ class Hand:
 
     @property
     def street(self):
-        return len(self.board)
-
-    @property
-    def is_cursed(self):
-        return (self.street >= 5 and not is_red(self.board[-1])
-                and not any(self.sacrificed.values()))
-
-    @property
-    def final(self):
         '''
-        The betting round under way is the last one: after a red card from the
-        river on, or after a sacrifice.
+        Board cards dealt so far: 0, 3, 4 or 5 (a cut card still counts).
         '''
-        return self.street >= 5 and not self.is_cursed
-
-    @property
-    def extra_cards_dealt(self):
-        return max(0, self.street - 5)
+        return len(self.dealt_board)
 
     @property
     def pot(self):
@@ -196,14 +203,17 @@ def raise_bounds(hand, seat):
 
 
 def sacrificable(hand, seat):
-    if hand.phase != 'sacrifice':
+    '''
+    The cards `seat` may sacrifice: either hole card, in a guillotine phase.
+    '''
+    if hand.phase != 'guillotine':
         return ()
-    return tuple(c for c in hand.holes[seat] if is_red(c))
+    return tuple(hand.holes[seat])
 
 
 def legal_actions(hand, seat):
-    if hand.phase == 'sacrifice':
-        return [KEEP, SACRIFICE] if sacrificable(hand, seat) else [KEEP]
+    if hand.phase == 'guillotine':
+        return [KEEP, SACRIFICE]
     if hand.phase != 'bet' or hand.to_act != seat:
         return []
     acts = [FOLD, CALL] if cost_to_call(hand, seat) > 0 else [CHECK]
@@ -220,16 +230,16 @@ def is_legal(hand, seat, action):
         lo, hi = raise_bounds(hand, seat)
         return type(action.to) is int and lo <= action.to <= hi
     if action.kind == SACRIFICE:
-        return action.card in sacrificable(hand, seat)
+        return type(action.card) is str and action.card in sacrificable(hand, seat)
     return True
 
 
 def default_action(hand, seat):
     '''
     What the engine plays for an illegal, late or missing reply: keep in a
-    sacrifice phase, else check if legal, else fold.
+    guillotine phase, else check if legal, else fold.
     '''
-    if hand.phase == 'sacrifice':
+    if hand.phase == 'guillotine':
         return Action(KEEP)
     return Action(CHECK) if cost_to_call(hand, seat) == 0 else Action(FOLD)
 
@@ -264,15 +274,15 @@ def play_bet(hand, action, forced=None):
     return _bet(hand, *coerce(hand, hand.to_act, action, forced))
 
 
-def play_sacrifice(hand, choices, forced=None):
+def play_guillotine(hand, choices, forced=None):
     '''
-    `apply_sacrifice` for bots' replies: each choice is coerced first.
+    `apply_guillotine` for bots' replies: each choice is coerced first.
     '''
-    if hand.phase != 'sacrifice':
-        raise ValueError('not a sacrifice phase')
+    if hand.phase != 'guillotine':
+        raise ValueError('not a guillotine phase')
     forced = forced or {}
     played = {s: coerce(hand, s, choices.get(s), forced.get(s)) for s in SEATS}
-    return _sacrifice(hand, {s: p[0] for s, p in played.items()}, {s: p[1] for s, p in played.items()})
+    return _guillotine(hand, {s: p[0] for s, p in played.items()}, {s: p[1] for s, p in played.items()})
 
 
 def apply_bet(hand, action, forced=None):
@@ -310,31 +320,36 @@ def _bet(hand, action, forced):
     return _after_round(hand) if closed else hand
 
 
-def apply_sacrifice(hand, choices, forced=None):
+def apply_guillotine(hand, choices, forced=None):
     '''
     Both seats' choices at once: `choices` maps seat -> Action (keep or
     sacrifice), which must be legal. `forced` maps seat -> letter.
     '''
-    if hand.phase != 'sacrifice':
-        raise ValueError('not a sacrifice phase')
+    if hand.phase != 'guillotine':
+        raise ValueError('not a guillotine phase')
     for seat in SEATS:
         if not is_legal(hand, seat, choices.get(seat)):
             raise ValueError(f'illegal choice {choices.get(seat)} for seat {seat}')
-    return _sacrifice(hand, choices, forced or {})
+    return _guillotine(hand, choices, forced or {})
 
 
-def _sacrifice(hand, choices, forced):
+def _guillotine(hand, choices, forced):
     holes, sacrificed, entries = dict(hand.holes), dict(hand.sacrificed), []
     for seat in SEATS:
         action = choices[seat]
         if action.kind == SACRIFICE:
+            # The card leaves the hand: not onto the board, not back in the deck.
             holes[seat] = tuple(c for c in holes[seat] if c != action.card)
             sacrificed[seat] = action.card
             entries.append(_entry(hand, seat, SACRIFICE, forced.get(seat), card=action.card))
         else:
             entries.append(_entry(hand, seat, KEEP, forced.get(seat)))
-    hand = replace(hand, holes=holes, sacrificed=sacrificed, history=hand.history + tuple(entries))
-    # Anyone sacrificed: the curse ends and this is the last betting round.
+    board, cut = hand.board, None
+    if not any(sacrificed.values()):
+        # Both kept: the doomed card is cut, for good.
+        board, cut = tuple(c for c in board if c != hand.doomed), hand.doomed
+    hand = replace(hand, holes=holes, sacrificed=sacrificed, board=board, cut=cut,
+                   history=hand.history + tuple(entries))
     return _start_round(hand)
 
 
@@ -352,31 +367,31 @@ def _start_round(hand):
 
 def _after_round(hand):
     '''
-    A betting round has closed: deal on, open a sacrifice phase, or show down.
+    A betting round has closed (or was skipped): deal on, open the
+    guillotine phase, or show down after the river's round.
     '''
-    if hand.final:
-        return _end(hand, winner=None)
     if hand.street == 0:
         return _start_round(_deal(hand, 3))
     if hand.street == 3:
         return _start_round(_deal(hand, 1))
-    # Turn done, or a cursed card's round done with nobody sacrificing: next card.
-    hand = _deal(hand, 1)
-    if is_red(hand.board[-1]):
-        return _start_round(hand)
-    return replace(hand, phase='sacrifice', to_act=None, wager={'a': 0, 'b': 0}, acted=0)
+    if hand.street == 4:
+        # The river: no betting until both have chosen, all in or not.
+        hand = _deal(hand, 1)
+        return replace(hand, phase='guillotine', to_act=None, wager={'a': 0, 'b': 0}, acted=0,
+                       doomed=doomed_card(hand.board))
+    return _end(hand, winner=None)
 
 
 def _deal(hand, n):
-    if len(hand.deck) < n:
-        raise RuntimeError('deck ran out')  # can't happen with a full deck: a red card always remains
-    return replace(hand, board=hand.board + hand.deck[:n], deck=hand.deck[n:])
+    cards = hand.deck[:n]
+    return replace(hand, board=hand.board + cards, dealt_board=hand.dealt_board + cards, deck=hand.deck[n:])
 
 
 def _end(hand, winner):
     '''
     Moves the chips. `winner` is the seat that didn't fold, or None for a
-    showdown, scored with pkbot.hands.score (higher is better).
+    showdown, scored with pkbot.hands.score (higher is better) on each
+    player's remaining hole cards plus the board in play.
     '''
     showdown = winner is None
     if showdown:

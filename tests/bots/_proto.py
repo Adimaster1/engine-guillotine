@@ -28,7 +28,7 @@ def run(answer, on_message=None):
             on_message(msg)
         kind = msg['type']
         if kind == 'hello':
-            send(sock, {'seq': 0, 'protocol': 1, 'pkbot': 'test'})
+            send(sock, {'seq': 0, 'protocol': 2, 'pkbot': 'test'})
         elif kind in ('hand_start', 'hand_end'):
             send(sock, {'seq': msg['seq'], 'ok': True})
         elif kind == 'act':

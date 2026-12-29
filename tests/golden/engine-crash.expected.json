@@ -1,7 +1,7 @@
 {
  "header": {
   "match": "m_engine_crash",
-  "engine": "1.0.0.dev0",
+  "engine": "1.0.0rc1",
   "hands": 6,
   "stack": 5000,
   "sb": 10,
@@ -33,30 +33,8 @@
        "by": "a"
       },
       {
-       "action": "check",
-       "by": "b"
-      }
-     ]
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
        "action": "raise",
-       "to": 1166,
+       "to": 2139,
        "by": "b"
       },
       {
@@ -66,57 +44,49 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "bet",
+     "actions": [
+      {
+       "action": "raise",
+       "to": 710,
+       "by": "b"
+      },
+      {
+       "action": "call",
+       "by": "a"
+      }
+     ]
+    },
+    {
+     "kind": "bet",
+     "actions": [
+      {
+       "action": "check",
+       "by": "b"
+      },
+      {
+       "action": "check",
+       "by": "a"
+      }
+     ]
+    },
+    {
+     "kind": "guillotine",
      "a": "k",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
+     },
+     "doomed": "Ad",
+     "cut": true
     },
     {
      "kind": "bet",
      "actions": [
       {
        "action": "raise",
-       "to": 602,
-       "by": "b"
-      },
-      {
-       "action": "call",
-       "by": "a"
-      }
-     ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "raise",
-       "to": 1107,
-       "by": "b"
-      },
-      {
-       "action": "call",
-       "by": "a"
-      }
-     ]
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "raise",
-       "to": 910,
+       "to": 456,
        "by": "b"
       },
       {
@@ -131,11 +101,9 @@
     "Kd",
     "Ad",
     "Td",
-    "Tc",
-    "Ac",
-    "Kh"
+    "Tc"
    ],
-   "net": 3805,
+   "net": 3305,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -159,8 +127,25 @@
      "kind": "bet",
      "actions": [
       {
+       "action": "call",
+       "by": "b"
+      },
+      {
+       "action": "check",
+       "by": "a"
+      }
+     ]
+    },
+    {
+     "kind": "bet",
+     "actions": [
+      {
+       "action": "check",
+       "by": "a"
+      },
+      {
        "action": "raise",
-       "to": 4042,
+       "to": 4701,
        "by": "b"
       },
       {
@@ -177,42 +162,21 @@
        "by": "a"
       },
       {
-       "action": "raise",
-       "to": 226,
-       "by": "b"
-      },
-      {
-       "action": "call",
-       "by": "a"
-      }
-     ]
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
        "action": "check",
-       "by": "a"
-      },
-      {
-       "action": "raise",
-       "to": 385,
        "by": "b"
-      },
-      {
-       "action": "call",
-       "by": "a"
       }
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
-     "b": "9h",
+     "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
+     },
+     "doomed": "Kd",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -235,7 +199,7 @@
     "Kc",
     "5s"
    ],
-   "net": 4653,
+   "net": -4721,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -291,43 +255,14 @@
      "kind": "bet",
      "actions": [
       {
-       "action": "call",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "forced": "x",
-       "by": "a"
-      }
-     ]
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "forced": "x",
-       "by": "a"
-      },
-      {
-       "action": "raise",
-       "to": 4957,
-       "by": "b"
-      },
-      {
        "action": "fold",
-       "forced": "x",
-       "by": "a"
+       "by": "b"
       }
      ]
     }
    ],
-   "board": [
-    "7c",
-    "3s",
-    "3c"
-   ],
-   "net": -20,
+   "board": [],
+   "net": 10,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -383,14 +318,20 @@
      "kind": "bet",
      "actions": [
       {
-       "action": "fold",
+       "action": "raise",
+       "to": 4801,
        "by": "b"
+      },
+      {
+       "action": "fold",
+       "forced": "x",
+       "by": "a"
       }
      ]
     }
    ],
    "board": [],
-   "net": 10,
+   "net": -20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -399,8 +340,8 @@
  ],
  "footer": {
   "net": {
-   "a": 8428,
-   "b": -8428
+   "a": -1446,
+   "b": 1446
   },
   "hands": 6,
   "showdowns": 2,
@@ -416,10 +357,10 @@
    "a": 0,
    "b": 0
   },
-  "curses": 2,
+  "cuts": 2,
   "sacrifices": {
    "a": 0,
-   "b": 1
+   "b": 0
   }
  }
 }

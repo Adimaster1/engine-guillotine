@@ -28,10 +28,10 @@ DEALER = [line for lang, code in BLOCKS if lang == 'sh' for line in code.splitli
 
 
 @pytest.fixture
-def sacrifice_view():
+def guillotine_view():
     messages = json.loads((HERE / 'golden' / 'bot-view-examples.json').read_text())['messages']
-    view = next((m['view'] for m in messages if m['view']['phase'] == 'sacrifice'), None)
-    assert view is not None, 'bot-view-examples.json has no sacrifice-phase view'
+    view = next((m['view'] for m in messages if m['view']['phase'] == 'guillotine'), None)
+    assert view is not None, 'bot-view-examples.json has no guillotine-phase view'
     return view
 
 
@@ -50,13 +50,13 @@ def test_bot_blocks_play(code, tmp_path):
 
 
 @pytest.mark.parametrize('code', SNIPPETS, ids=lambda c: c.strip().splitlines()[0][:40])
-def test_snippets_run(code, tmp_path, monkeypatch, sacrifice_view):
-    # Run where logs/m.tell exists, with a sacrifice-phase state as `current_state`.
+def test_snippets_run(code, tmp_path, monkeypatch, guillotine_view):
+    # Run where logs/m.tell exists, with a guillotine-phase state as `current_state`.
     (tmp_path / 'logs').mkdir()
     shutil.copy(HERE / 'golden' / 'tell-example.tell', tmp_path / 'logs' / 'm.tell')
     monkeypatch.chdir(tmp_path)
     ns = {name: getattr(pkbot, name) for name in dir(pkbot) if not name.startswith('_')}
-    v = sacrifice_view
+    v = guillotine_view
     ns.update(current_state=pkbot.PokerState(v), game_info=pkbot.GameInfo(v['bankroll'], v['time_bank_ms'] / 1000, v['hand']))
     exec(compile(code, str(GUIDE), 'exec'), ns)
 

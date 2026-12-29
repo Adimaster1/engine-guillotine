@@ -23,10 +23,12 @@ BOTS = KIT / 'tests' / 'bots'
 
 FILES = [
     # name, A, B, hands, seed, env, limits, what it covers
-    ('engine-long-boards', 'caller', 'caller', 40, 19, {}, Limits(),
-     'two always-keep bots: boards of 9+ cards, check-downs'),
+    ('engine-keep', 'caller', 'caller', 40, 19, {}, Limits(),
+     'two check/call bots that always keep: every showdown on a 4-card board'),
+    ('engine-sacrifice', 'sacrificer', 'sacrificer', 40, 23, {}, Limits(),
+     'two check/call bots that always sacrifice: 5-card boards, 1 hole card each'),
     ('engine-random', 'randbot', 'randbot', 40, 8, {'PKB_TEST_SEED': '8'}, Limits(),
-     'random legal play: raises, all-ins, sacrifices by one or both'),
+     'random legal play: raises, all-ins, sacrifices by one seat and by both'),
     ('engine-faults', 'garbage', 'slow', 12, 3, {'PKB_TEST_SLEEP': '0.15'}, Limits(per_action_ms=100, bank_ms=1500),
      'A sends bad JSON, an over-long line, a JSON array (!i); B times out (!t), then runs out of bank'),
     ('engine-crash', 'crash_at_3', 'randbot', 6, 11, {'PKB_TEST_SEED': '11'}, Limits(),

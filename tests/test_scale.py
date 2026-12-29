@@ -29,7 +29,7 @@ def replay_strictly(hand):
     every recorded action, forced ones included, must be legal where it was
     played, and the result must come out the same.
     '''
-    deck = list(hand.dealt['a']) + list(hand.dealt['b']) + list(hand.board)
+    deck = list(hand.dealt['a']) + list(hand.dealt['b']) + list(hand.dealt_board)
     deck += [c for c in rules.DECK if c not in deck]
     h = rules.new_hand(hand.game, hand.button, tuple(deck))
     pending, forced = {}, {}
@@ -38,7 +38,7 @@ def replay_strictly(hand):
             pending[e['seat']] = Action(e['action'], card=e.get('card'))
             forced[e['seat']] = e.get('forced')
             if len(pending) == 2:
-                h = rules.apply_sacrifice(h, pending, forced)
+                h = rules.apply_guillotine(h, pending, forced)
                 pending, forced = {}, {}
         else:
             assert h.to_act == e['seat']
@@ -127,7 +127,7 @@ def test_seat_fairness():
                 to = rules.raise_bounds(hand, hand.to_act)[0] if kind == 'raise' else None
                 hand = rules.apply_bet(hand, Action(kind, to=to))
             else:
-                hand = rules.apply_sacrifice(hand, {s: Action('keep') if not rules.sacrificable(hand, s) or rng.random() < .7
+                hand = rules.apply_guillotine(hand, {s: Action('keep') if not rules.sacrificable(hand, s) or rng.random() < .7
                                                     else Action('sacrifice', card=rules.sacrificable(hand, s)[0])
                                                     for s in rules.SEATS})
         net.append(hand.net['a'])

@@ -150,9 +150,8 @@ class MatchResult:
             'time_ms': {s: sum(t[s] for t in self.time_ms) for s in rules.SEATS},
             'illegal': count(lambda e: e.get('forced') == 'i'),
             'timeouts': count(lambda e: e.get('forced') == 't'),
-            # Every curse opens a sacrifice phase, so these are the cursed hands.
-            'curses': sum(any(e['action'] in (rules.KEEP, rules.SACRIFICE) for e in h.history)
-                          for h in self.hands),
+            # Hands whose doomed card was cut (both kept).
+            'cuts': sum(h.cut is not None for h in self.hands),
             'sacrifices': count(lambda e: e['action'] == rules.SACRIFICE),
         }
 
@@ -368,8 +367,10 @@ class _Match:
                 (reply, forced), = self._ask(self._request(hand, 'act', [hand.to_act])).values()
                 hand = rules.play_bet(hand, _action(reply), forced)
             else:
+                # The guillotine: both asked at once, and neither view holds
+                # the other's choice until both are in.
                 answers = self._ask(self._request(hand, 'act'))
-                hand = rules.play_sacrifice(hand, {s: _action(r) for s, (r, _) in answers.items()},
+                hand = rules.play_guillotine(hand, {s: _action(r) for s, (r, _) in answers.items()},
                                             {s: f for s, (_, f) in answers.items()})
         for s in rules.SEATS:
             self.bankroll[s] += hand.net[s]

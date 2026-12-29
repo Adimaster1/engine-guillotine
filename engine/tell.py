@@ -1,5 +1,5 @@
 '''
-Writes TELL v1 (TELL.md; the rules pinned in contracts/tell-golden/README.md):
+Writes TELL v2 (TELL.md; the rules pinned in contracts/tell-golden/README.md):
 one header line, two name lines, one line per hand, a footer.
 
     with open(path, 'w', encoding='utf-8', newline='\\n') as f:
@@ -12,7 +12,7 @@ no footer, which readers take as unfinished.
 '''
 from . import rules
 
-VERSION = 1
+VERSION = 2
 SEAT_LETTER = {'a': 'A', 'b': 'B'}
 BET_TOKEN = {rules.FOLD: 'f', rules.CHECK: 'k', rules.CALL: 'c'}
 
@@ -46,8 +46,9 @@ def _bet_token(entry):
 
 def actions(hand):
     '''
-    The actions field: one segment per street, a sacrifice segment before
-    its card's betting segment, empty segments for skipped betting rounds.
+    The actions field: one segment per street, the guillotine segment between
+    the turn's and the river's betting segments, empty segments for skipped
+    betting rounds.
     '''
     by_street = {}
     for e in hand.history:
@@ -58,11 +59,19 @@ def actions(hand):
         entries = by_street.get(street, [])
         choice = {e['seat']: e for e in entries if e['action'] in (rules.KEEP, rules.SACRIFICE)}
         if choice:
-            segments.append('x' + ','.join(
-                (choice[s]['card'] if choice[s]['action'] == rules.SACRIFICE else 'k') + _forced(choice[s])
-                for s in rules.SEATS))
+            segments.append(guillotine(hand, choice))
         segments.append(''.join(_bet_token(e) for e in entries if e['action'] in BET_TOKEN or e['action'] == rules.RAISE))
     return '/'.join(segments)
+
+
+def guillotine(hand, choice):
+    '''
+    `x<A>,<B>` then `-<card>` (the doomed card, cut) or `+<card>` (saved):
+    `xk,k-Kh`, `xk,9h+Kh`.
+    '''
+    picks = ','.join((choice[s]['card'] if choice[s]['action'] == rules.SACRIFICE else 'k') + _forced(choice[s])
+                     for s in rules.SEATS)
+    return f"x{picks}{'-' if hand.cut else '+'}{hand.doomed}"
 
 
 def board(cards):
@@ -75,7 +84,7 @@ def board(cards):
 
 def hand_line(hand_no, hand, time_ms):
     holes = ' '.join(''.join(hand.dealt[s]) for s in rules.SEATS)
-    return '\t'.join([str(hand_no), SEAT_LETTER[hand.button], holes, actions(hand), board(hand.board),
+    return '\t'.join([str(hand_no), SEAT_LETTER[hand.button], holes, actions(hand), board(hand.dealt_board),
                       f"{hand.net['a']:+d}", f"{time_ms['a']},{time_ms['b']}"])
 
 
@@ -117,4 +126,4 @@ class TellWriter:
         The footer, from MatchResult.stats().
         '''
         self._write('#= ' + fields([(k, stats[k]) for k in ('net', 'hands', 'showdowns', 'time_ms', 'illegal',
-                                                            'timeouts', 'curses', 'sacrifices')]))
+                                                            'timeouts', 'cuts', 'sacrifices')]))

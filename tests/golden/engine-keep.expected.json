@@ -1,7 +1,7 @@
 {
  "header": {
-  "match": "m_engine_long_boards",
-  "engine": "1.0.0.dev0",
+  "match": "m_engine_keep",
+  "engine": "1.0.0rc1",
   "hands": 40,
   "stack": 5000,
   "sb": 10,
@@ -63,6 +63,17 @@
        "by": "a"
       }
      ]
+    },
+    {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": null,
+      "b": null
+     },
+     "doomed": "Ad",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -145,48 +156,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "a"
-      },
-      {
-       "action": "check",
-       "by": "b"
-      }
-     ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "a"
-      },
-      {
-       "action": "check",
-       "by": "b"
-      }
-     ]
+     },
+     "doomed": "Ad",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -207,9 +185,7 @@
     "Ad",
     "7c",
     "Tc",
-    "Qc",
-    "Ts",
-    "8d"
+    "Qc"
    ],
    "net": 20,
    "time_ms": {
@@ -271,48 +247,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
+     },
+     "doomed": "Qs",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -333,9 +276,7 @@
     "6s",
     "Qs",
     "Tc",
-    "Js",
-    "Ts",
-    "7h"
+    "Js"
    ],
    "net": -20,
    "time_ms": {
@@ -395,6 +336,17 @@
        "by": "b"
       }
      ]
+    },
+    {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": null,
+      "b": null
+     },
+     "doomed": "Ac",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -477,92 +429,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
+     },
+     "doomed": "Kh",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -583,16 +458,12 @@
     "Kd",
     "Ts",
     "Jh",
-    "Kc",
-    "2c",
-    "5s",
-    "As",
-    "4d"
+    "Kc"
    ],
    "net": 20,
    "time_ms": {
-    "a": 1,
-    "b": 1
+    "a": 0,
+    "b": 0
    }
   },
   {
@@ -647,6 +518,17 @@
        "by": "b"
       }
      ]
+    },
+    {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": null,
+      "b": null
+     },
+     "doomed": "Ah",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -729,6 +611,17 @@
      ]
     },
     {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": null,
+      "b": null
+     },
+     "doomed": "Ah",
+     "cut": true
+    },
+    {
      "kind": "bet",
      "actions": [
       {
@@ -809,26 +702,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "a"
-      },
-      {
-       "action": "check",
-       "by": "b"
-      }
-     ]
+     },
+     "doomed": "Kc",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -849,8 +731,7 @@
     "Jc",
     "Kc",
     "3d",
-    "3c",
-    "Ah"
+    "3c"
    ],
    "net": 20,
    "time_ms": {
@@ -910,6 +791,17 @@
        "by": "a"
       }
      ]
+    },
+    {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": null,
+      "b": null
+     },
+     "doomed": "As",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -992,6 +884,17 @@
      ]
     },
     {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": null,
+      "b": null
+     },
+     "doomed": "Qs",
+     "cut": true
+    },
+    {
      "kind": "bet",
      "actions": [
       {
@@ -1070,6 +973,17 @@
        "by": "a"
       }
      ]
+    },
+    {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": null,
+      "b": null
+     },
+     "doomed": "As",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -1152,48 +1066,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "a"
-      },
-      {
-       "action": "check",
-       "by": "b"
-      }
-     ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "a"
-      },
-      {
-       "action": "check",
-       "by": "b"
-      }
-     ]
+     },
+     "doomed": "Ac",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -1214,9 +1095,7 @@
     "8d",
     "2s",
     "Qc",
-    "Ts",
-    "Jc",
-    "Jh"
+    "Ts"
    ],
    "net": 20,
    "time_ms": {
@@ -1278,26 +1157,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
+     },
+     "doomed": "8s",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -1318,8 +1186,7 @@
     "8s",
     "3c",
     "6h",
-    "6c",
-    "Kd"
+    "6c"
    ],
    "net": -20,
    "time_ms": {
@@ -1379,6 +1246,17 @@
        "by": "b"
       }
      ]
+    },
+    {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": null,
+      "b": null
+     },
+     "doomed": "Qh",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -1461,92 +1339,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
+     },
+     "doomed": "As",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -1567,11 +1368,7 @@
     "Qs",
     "7d",
     "Kh",
-    "As",
-    "6c",
-    "3s",
-    "3c",
-    "7h"
+    "As"
    ],
    "net": 20,
    "time_ms": {
@@ -1631,6 +1428,17 @@
        "by": "b"
       }
      ]
+    },
+    {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": null,
+      "b": null
+     },
+     "doomed": "Ah",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -1713,6 +1521,17 @@
      ]
     },
     {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": null,
+      "b": null
+     },
+     "doomed": "9h",
+     "cut": true
+    },
+    {
      "kind": "bet",
      "actions": [
       {
@@ -1733,7 +1552,7 @@
     "9h",
     "3d"
    ],
-   "net": -20,
+   "net": 20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -1793,48 +1612,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "a"
-      },
-      {
-       "action": "check",
-       "by": "b"
-      }
-     ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "a"
-      },
-      {
-       "action": "check",
-       "by": "b"
-      }
-     ]
+     },
+     "doomed": "Td",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -1855,9 +1641,7 @@
     "2s",
     "Td",
     "6d",
-    "7c",
-    "Qs",
-    "2d"
+    "7c"
    ],
    "net": 20,
    "time_ms": {
@@ -1919,26 +1703,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
+     },
+     "doomed": "Kd",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -1959,8 +1732,7 @@
     "4h",
     "Qs",
     "Kd",
-    "3c",
-    "5d"
+    "3c"
    ],
    "net": 20,
    "time_ms": {
@@ -2022,6 +1794,17 @@
      ]
     },
     {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": null,
+      "b": null
+     },
+     "doomed": "5h",
+     "cut": true
+    },
+    {
      "kind": "bet",
      "actions": [
       {
@@ -2042,7 +1825,7 @@
     "3h",
     "2h"
    ],
-   "net": 20,
+   "net": -20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -2100,6 +1883,17 @@
        "by": "a"
       }
      ]
+    },
+    {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": null,
+      "b": null
+     },
+     "doomed": "Ac",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -2182,26 +1976,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "a"
-      },
-      {
-       "action": "check",
-       "by": "b"
-      }
-     ]
+     },
+     "doomed": "Ad",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -2222,8 +2005,7 @@
     "6h",
     "3h",
     "Ad",
-    "9s",
-    "5h"
+    "9s"
    ],
    "net": -20,
    "time_ms": {
@@ -2285,26 +2067,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
+     },
+     "doomed": "Ah",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -2325,8 +2096,7 @@
     "5h",
     "Kc",
     "Ah",
-    "3c",
-    "4h"
+    "3c"
    ],
    "net": 20,
    "time_ms": {
@@ -2386,6 +2156,17 @@
        "by": "b"
       }
      ]
+    },
+    {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": null,
+      "b": null
+     },
+     "doomed": "Ah",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -2468,6 +2249,17 @@
      ]
     },
     {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": null,
+      "b": null
+     },
+     "doomed": "Ac",
+     "cut": true
+    },
+    {
      "kind": "bet",
      "actions": [
       {
@@ -2546,6 +2338,17 @@
        "by": "b"
       }
      ]
+    },
+    {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": null,
+      "b": null
+     },
+     "doomed": "Js",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -2628,26 +2431,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
+     },
+     "doomed": "Kd",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -2668,13 +2460,12 @@
     "4d",
     "2c",
     "Kd",
-    "3c",
-    "6h"
+    "3c"
    ],
    "net": -20,
    "time_ms": {
     "a": 0,
-    "b": 1
+    "b": 0
    }
   },
   {
@@ -2729,6 +2520,17 @@
        "by": "b"
       }
      ]
+    },
+    {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": null,
+      "b": null
+     },
+     "doomed": "Ac",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -2811,26 +2613,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
+     },
+     "doomed": "Kc",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -2851,8 +2642,7 @@
     "5h",
     "5d",
     "2c",
-    "Kc",
-    "4h"
+    "Kc"
    ],
    "net": 0,
    "time_ms": {
@@ -2914,70 +2704,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "a"
-      },
-      {
-       "action": "check",
-       "by": "b"
-      }
-     ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "a"
-      },
-      {
-       "action": "check",
-       "by": "b"
-      }
-     ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "a"
-      },
-      {
-       "action": "check",
-       "by": "b"
-      }
-     ]
+     },
+     "doomed": "Jc",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -2998,12 +2733,9 @@
     "2c",
     "9c",
     "Jc",
-    "8c",
-    "Ac",
-    "Ks",
-    "3h"
+    "8c"
    ],
-   "net": 0,
+   "net": 20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -3063,6 +2795,17 @@
      ]
     },
     {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": null,
+      "b": null
+     },
+     "doomed": "Ad",
+     "cut": true
+    },
+    {
      "kind": "bet",
      "actions": [
       {
@@ -3083,7 +2826,7 @@
     "Ad",
     "Jh"
    ],
-   "net": 0,
+   "net": -20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -3143,26 +2886,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "a"
-      },
-      {
-       "action": "check",
-       "by": "b"
-      }
-     ]
+     },
+     "doomed": "Qc",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -3183,8 +2915,7 @@
     "4c",
     "Qc",
     "3h",
-    "Ts",
-    "7d"
+    "Ts"
    ],
    "net": 20,
    "time_ms": {
@@ -3246,48 +2977,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
+     },
+     "doomed": "Ks",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -3308,14 +3006,12 @@
     "Ts",
     "9c",
     "Qd",
-    "Kc",
-    "4s",
-    "3d"
+    "Kc"
    ],
    "net": -20,
    "time_ms": {
-    "a": 3,
-    "b": 3
+    "a": 0,
+    "b": 0
    }
   },
   {
@@ -3370,6 +3066,17 @@
        "by": "b"
       }
      ]
+    },
+    {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": null,
+      "b": null
+     },
+     "doomed": "Ah",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -3452,114 +3159,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
+     },
+     "doomed": "Qh",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -3580,14 +3188,9 @@
     "Qh",
     "Jc",
     "7h",
-    "5s",
-    "9c",
-    "3c",
-    "8c",
-    "8s",
-    "Jd"
+    "5s"
    ],
-   "net": 20,
+   "net": -20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -3647,26 +3250,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "a"
-      },
-      {
-       "action": "check",
-       "by": "b"
-      }
-     ]
+     },
+     "doomed": "Kc",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -3687,10 +3279,9 @@
     "Kc",
     "4h",
     "8c",
-    "Ts",
-    "9d"
+    "Ts"
    ],
-   "net": -20,
+   "net": 20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -3748,6 +3339,17 @@
        "by": "a"
       }
      ]
+    },
+    {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": null,
+      "b": null
+     },
+     "doomed": "Kh",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -3830,26 +3432,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "a"
-      },
-      {
-       "action": "check",
-       "by": "b"
-      }
-     ]
+     },
+     "doomed": "Qs",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -3870,10 +3461,9 @@
     "6c",
     "6s",
     "5s",
-    "Qs",
-    "9h"
+    "Qs"
    ],
-   "net": -20,
+   "net": 20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -3931,6 +3521,17 @@
        "by": "a"
       }
      ]
+    },
+    {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": null,
+      "b": null
+     },
+     "doomed": "Jd",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -4013,70 +3614,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "a"
-      },
-      {
-       "action": "check",
-       "by": "b"
-      }
-     ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "a"
-      },
-      {
-       "action": "check",
-       "by": "b"
-      }
-     ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "a"
-      },
-      {
-       "action": "check",
-       "by": "b"
-      }
-     ]
+     },
+     "doomed": "As",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -4097,10 +3643,7 @@
     "Qc",
     "9h",
     "As",
-    "4s",
-    "9c",
-    "8c",
-    "5h"
+    "4s"
    ],
    "net": 20,
    "time_ms": {
@@ -4111,14 +3654,14 @@
  ],
  "footer": {
   "net": {
-   "a": 100,
-   "b": -100
+   "a": 140,
+   "b": -140
   },
   "hands": 40,
   "showdowns": 40,
   "time_ms": {
-   "a": 4,
-   "b": 5
+   "a": 0,
+   "b": 0
   },
   "illegal": {
    "a": 0,
@@ -4128,7 +3671,7 @@
    "a": 0,
    "b": 0
   },
-  "curses": 20,
+  "cuts": 40,
   "sacrifices": {
    "a": 0,
    "b": 0

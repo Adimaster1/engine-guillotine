@@ -16,7 +16,7 @@ from . import __version__
 from .actions import NAMES
 from .states import GameInfo, PokerState
 
-PROTOCOL = 1
+PROTOCOL = 2   # contracts/bot-view.md; the same as engine/limits.py
 
 
 def parse_args(argv=None):
@@ -127,7 +127,7 @@ class Runner:
             reply = encode(action)
             if ok and reply is None:
                 print(f'pkbot: get_move returned {action!r}, not an action; the engine will '
-                      'play check, else fold (keep in a sacrifice phase)', file=sys.stderr)
+                      'play check, else fold (keep in the guillotine phase)', file=sys.stderr)
             # Anything but an action is illegal: the engine plays the default and logs !i.
             self.send({'seq': seq, **(reply or {'action': 'none'})})
 

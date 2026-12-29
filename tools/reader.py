@@ -95,7 +95,7 @@ def replay(h, game):
     unused cards: betting doesn't depend on them, and such a hand's result
     comes from the file.
     '''
-    sacrificed = {s: [getattr(seg, s) for seg in h.segments if seg.kind == 'sacrifice' and getattr(seg, s) != 'k']
+    sacrificed = {s: [getattr(seg, s) for seg in h.segments if seg.kind == 'guillotine' and getattr(seg, s) != 'k']
                   for s in 'ab'}
     used = set(h.holes['a'] + h.holes['b'] + h.board + sacrificed['a'] + sacrificed['b']) - {'??'}
     spare = iter(c for c in rules.DECK if c not in used)
@@ -120,17 +120,16 @@ def replay(h, game):
     steps.extend(hand_steps)
     for seg in h.segments:
         street = hand.street
-        if seg.kind == 'sacrifice':
+        if seg.kind == 'guillotine':
             choice = {s: rules.Action('keep') if getattr(seg, s) == 'k' else rules.Action('sacrifice', card=getattr(seg, s))
                       for s in 'ab'}
-            hand = rules.play_sacrifice(hand, choice, seg.forced)
+            hand = rules.play_guillotine(hand, choice, seg.forced)
             for s in 'ab':
                 card = getattr(seg, s)
                 step = Step(street, s, 'keeps' if card == 'k' else 'sacrifices', card=None if card == 'k' else card,
                             forced=seg.forced.get(s))
                 snap(step)
-            if any(getattr(seg, s) != 'k' for s in 'ab'):
-                steps[-1].note = 'curse ends'
+            steps[-1].note = 'cut' if hand.cut else 'saved'
             continue
         for a in seg.actions:
             before = hand.wager[a.by]
@@ -205,13 +204,13 @@ class Reader:
         for step in steps:
             if step.street != street:
                 street = step.street
-                title = STREETS.get(street, f'EXTRA {street - 5}')
+                title = STREETS[street]
                 if street == 0:
                     self.p(f' {title}'.ljust(w + 30) + cols)
                 else:
                     new = h.board[:3] if street == 3 else [h.board[street - 1]]
-                    cursed = street >= 5 and h.board[street - 1][1] in 'sc'
-                    self.p(f' {title}  {st.cards(new)}' + (st.dim('   cursed') if cursed else ''))
+                    doomed = h.guillotine.doomed if street == 5 and h.guillotine else None
+                    self.p(f' {title}  {st.cards(new)}' + (st.dim('   doomed ') + st.card(doomed) if doomed else ''))
             what = step.verb
             if step.card:
                 what += ' ' + st.card(step.card)
@@ -229,13 +228,13 @@ class Reader:
             self.p(line + ' ' * max(1, pad) + right)
         hidden = '??' in h.holes['a'] + h.holes['b']
         if final.showdown:
-            self.p(f' SHOWDOWN    board {st.cards(h.board)}')
+            self.p(f' SHOWDOWN    board {st.cards(h.final_board)}')
             for s in 'ab':
                 kept = list(final.holes[s]) if '??' not in h.holes[s] else ['??'] * len(final.holes[s])
-                kind = '' if hidden else describe(kept + h.board)
+                kind = '' if hidden else describe(kept + h.final_board)
                 won = (h.net if s == 'a' else -h.net)
                 result = 'split' if h.net == 0 else (f'wins {final.pot}' if won > 0 else '')
-                self.p(f'   {self.name(s, w)}{st.cards(kept):<12}{kind:<22}{result}')
+                self.p(f'   {self.name(s, w)}{st.cards(kept):<12}{kind:<22} {result}'.rstrip())
         else:
             winner = 'a' if h.net > 0 else 'b'
             self.p(f' {self.name(winner)} wins {final.pot}')
@@ -295,7 +294,7 @@ def _plain(text):
 
 def forced_any(h):
     return any(a.forced for seg in h.segments for a in seg.actions) or \
-        any(v for seg in h.segments if seg.kind == 'sacrifice' for v in seg.forced.values())
+        any(v for seg in h.segments if seg.kind == 'guillotine' for v in seg.forced.values())
 
 
 def select(rd, args):
@@ -308,10 +307,10 @@ def select(rd, args):
         hands = [h for h in hands if rd.replay(h)[1].showdown]
     if args.folds:
         hands = [h for h in hands if not rd.replay(h)[1].showdown]
-    if args.cursed:
-        hands = [h for h in hands if any(s.kind == 'sacrifice' for s in h.segments)]
+    if args.cuts:
+        hands = [h for h in hands if h.guillotine and h.guillotine.cut]
     if args.sacrifices:
-        hands = [h for h in hands if any(s.kind == 'sacrifice' and (s.a != 'k' or s.b != 'k') for s in h.segments)]
+        hands = [h for h in hands if h.guillotine and not h.guillotine.cut]
     if args.board:
         n = int(args.board.rstrip('+'))
         hands = [h for h in hands if (len(h.board) >= n if args.board.endswith('+') else len(h.board) == n)]
@@ -364,7 +363,7 @@ def read(args, names):
                 break
             i += -1 if key == 'b' else 1
         return 0
-    narrowed = any([args.hand, args.from_, args.to, args.showdowns, args.folds, args.cursed, args.sacrifices,
+    narrowed = any([args.hand, args.from_, args.to, args.showdowns, args.folds, args.cuts, args.sacrifices,
                     args.board, args.forced, args.biggest, args.worst])
     if not narrowed and len(hands) > 20:
         for h in hands:
@@ -397,7 +396,7 @@ def stats(args, names):
     rows = [('net', net['a'], net['b']),
             ('net per 100 hands', round(100 * net['a'] / n, 1), round(100 * net['b'] / n, 1)),
             ('showdowns won', sum(h.net > 0 for h in shows), sum(h.net < 0 for h in shows))]
-    sac = {s: [h for h in hands if any(seg.kind == 'sacrifice' and getattr(seg, s) != 'k' for seg in h.segments)]
+    sac = {s: [h for h in hands if any(seg.kind == 'guillotine' and getattr(seg, s) != 'k' for seg in h.segments)]
            for s in 'ab'}
     rows.append(('hands sacrificed in', len(sac['a']), len(sac['b'])))
     rows.append(('net in those hands', sum(h.net for h in sac['a']), -sum(h.net for h in sac['b'])))
@@ -405,24 +404,23 @@ def stats(args, names):
     rows.append(('thinking time (ms)', time['a'], time['b']))
     for letter, label in (('i', 'illegal'), ('t', 'out of time'), ('x', 'crashed')):
         count = {s: sum(1 for h in hands for seg in h.segments for a in seg.actions if a.by == s and a.forced == letter)
-                 + sum(1 for h in hands for seg in h.segments if seg.kind == 'sacrifice' and seg.forced.get(s) == letter)
+                 + sum(1 for h in hands for seg in h.segments if seg.kind == 'guillotine' and seg.forced.get(s) == letter)
                  for s in 'ab'}
         rows.append((f'forced: {label}', count['a'], count['b']))
     w = max(len(head['a']), len(head['b']), 10)
     print(f"\n {'':<22}{rd.name('a').strip():>{w}}  {rd.name('b').strip():>{w}}")
     for label, a, b in rows:
         print(f' {label:<22}{a:>{w}}  {b:>{w}}')
-    cursed = [h for h in hands if any(seg.kind == 'sacrifice' for seg in h.segments)]
-    print(f'\n showdowns {len(shows)}   cursed hands {len(cursed)}   '
-          f'average board {sum(len(h.board) for h in hands) / n:.2f} cards   '
-          f'longest {max(len(h.board) for h in hands)}')
+    cuts = [h for h in hands if h.guillotine and h.guillotine.cut]
+    saves = [h for h in hands if h.guillotine and not h.guillotine.cut]
+    print(f'\n showdowns {len(shows)}   doomed card cut {len(cuts)}   saved {len(saves)}')
     if args.by_street:
         print(f"\n net by the street the hand ended on ({rd.name('a').strip()}):")
         ended = {}
         for h in hands:
-            name = STREETS.get(len(h.board), 'EXTRA').lower()
+            name = STREETS[len(h.board)].lower()
             ended.setdefault(name, []).append(h.net)
-        for name in ('pre-flop', 'flop', 'turn', 'river', 'extra'):
+        for name in ('pre-flop', 'flop', 'turn', 'river'):
             if name in ended:
                 print(f'   {name:<10}{len(ended[name]):>6} hands  {sum(ended[name]):>+9}')
     return 0

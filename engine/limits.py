@@ -5,7 +5,7 @@ sandbox's (S2); locally they aren't enforced.
 '''
 from dataclasses import dataclass
 
-PROTOCOL = 1
+PROTOCOL = 2   # 2: Guillotine Hold'em (1 was Blood Sacrifice)
 MAX_LINE = 4096    # bytes in one bot reply, newline not counted
 BYE_EXIT_S = 1.0   # a bot has this long to exit after `bye`
 SEND_TIMEOUT_S = 5  # a bot that stops reading this long counts as disconnected

@@ -10,7 +10,7 @@ import _proto
 rng = random.Random()
 ILLEGAL = float(os.environ.get('PKB_TEST_ILLEGAL', '0'))
 JUNK = [{'action': 'raise', 'to': 10 ** 9}, {'action': 'raise', 'to': '60'}, {'action': 'fold'},
-        {'action': 'sacrifice', 'card': 'As'}, {'action': 'sacrifice', 'card': ['Kd']},
+        {'action': 'sacrifice', 'card': 'as'}, {'action': 'sacrifice', 'card': None}, {'action': 'sacrifice', 'card': ['Kd']},
         {'action': 'dance'}, {'action': None}, {}]
 
 
@@ -22,7 +22,7 @@ def answer(msg):
     if kind == 'raise':
         return {'action': 'raise', 'to': rng.randint(v['raise_bounds']['min'], v['raise_bounds']['max'])}
     if kind == 'sacrifice':
-        return {'action': 'sacrifice', 'card': rng.choice(v['sacrificable'])}
+        return {'action': 'sacrifice', 'card': rng.choice(v['my_cards'])}
     return {'action': kind}
 
 

@@ -8,7 +8,7 @@ from pkbot import (ActionCall, ActionCheck, ActionKeep, BaseBot, GameInfo, Poker
 
 class ExampleBot(BaseBot):
     def get_move(self, game_info: GameInfo, current_state: PokerState):
-        if current_state.phase == 'sacrifice':
+        if current_state.phase == 'guillotine':
             return ActionKeep()
         if current_state.can_act(ActionCheck):
             return ActionCheck()

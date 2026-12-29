@@ -29,11 +29,14 @@ class MyBot(BaseBot):
 
     def get_move(self, game_info: GameInfo, current_state: PokerState):
         s = current_state
-        if s.phase == 'sacrifice':
-            # The board is cursed (black card from the river on). Give up a red
-            # hole card to end the curse, or keep both and see another card.
-            if s.sacrificable and self.rng.random() < 0.2:
-                return ActionSacrifice(s.sacrificable[0])
+        if s.phase == 'guillotine':
+            # s.doomed_card is cut from the board unless someone sacrifices a
+            # hole card. Save it if it makes your hand better than the cut does.
+            cut_board = [c for c in s.board if c != s.doomed_card]
+            for card in s.my_hand:
+                rest = [c for c in s.my_hand if c != card]
+                if score(rest + s.board) > score(s.my_hand + cut_board):
+                    return ActionSacrifice(card)
             return ActionKeep()
         if s.street != 'pre-flop' and s.can_act(ActionRaise):
             # Bet half the pot with a pair or better.

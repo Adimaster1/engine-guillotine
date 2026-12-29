@@ -1,13 +1,19 @@
 '''
 House bot "tight": plays only strong starting hands, bets its made hands,
-and sacrifices a red card it doesn't need when the board is cursed.
+and sacrifices a hole card when saving the doomed card helps it more than the
+cut does.
 '''
 from pkbot import (ActionCall, ActionCheck, ActionFold, ActionKeep, ActionRaise, ActionSacrifice,
                    BaseBot, parse_args, run_bot)
 from pkbot.hands import handtype, score
 from pkbot.rules import RANKS
 
-STRONG = {'Pair', 'Two Pair', 'Trips', 'Straight', 'Flush', 'Full House', 'Quads', 'Straight Flush'}
+TYPES = ['High Card', 'Pair', 'Two Pair', 'Trips', 'Straight', 'Flush', 'Full House', 'Quads', 'Straight Flush']
+STRONG = set(TYPES[1:])
+
+
+def handtype_rank(value):
+    return TYPES.index(handtype(value))
 
 
 def preflop_strength(cards):
@@ -22,12 +28,14 @@ def preflop_strength(cards):
 
 class Tight(BaseBot):
     def get_move(self, game_info, s):
-        if s.phase == 'sacrifice':
-            # Give up a red card that isn't part of a pair or better with the board.
-            for card in s.sacrificable:
-                rest = [c for c in s.my_hand if c != card]
-                if handtype(score(rest + s.board)) == handtype(score(s.my_hand + s.board)):
-                    return ActionSacrifice(card)
+        if s.phase == 'guillotine':
+            # Sacrifice the card whose loss costs least, if one card plus the full
+            # board makes a better hand type than both cards on the cut board.
+            cut_board = [c for c in s.board if c != s.doomed_card]
+            keep = handtype_rank(score(s.my_hand + cut_board))
+            best = max(s.my_hand, key=lambda card: score([c for c in s.my_hand if c != card] + s.board))
+            if handtype_rank(score([c for c in s.my_hand if c != best] + s.board)) > keep:
+                return ActionSacrifice(best)
             return ActionKeep()
         if s.street == 'pre-flop':
             strength = preflop_strength(s.my_hand)

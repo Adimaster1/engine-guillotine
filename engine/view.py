@@ -1,6 +1,6 @@
 '''
 What one bot sees: the `view` object of contracts/bot-view.md, built from a
-rules.Hand for one seat. Nothing the opponent chose in a sacrifice phase is
+rules.Hand for one seat. Nothing the opponent chose in the guillotine phase is
 in rules.Hand's history until both have chosen, so it can't leak here.
 '''
 from . import rules
@@ -24,8 +24,8 @@ def view(hand, seat, hand_no, bankroll, bank_ms, asking=True):
         'street': hand.street,
         'phase': hand.phase,
         'board': list(hand.board),
-        'is_cursed': hand.is_cursed,
-        'extra_cards_dealt': hand.extra_cards_dealt,
+        'doomed_card': hand.doomed,
+        'cut_card': hand.cut,
         'my_cards': list(hand.holes[seat]),
         'my_sacrificed_card': hand.sacrificed[seat],
         'opp_sacrificed_card': hand.sacrificed[opp],
@@ -37,7 +37,6 @@ def view(hand, seat, hand_no, bankroll, bank_ms, asking=True):
         'cost_to_call': rules.cost_to_call(hand, seat),
         'legal_actions': rules.legal_actions(hand, seat) if asking else [],
         'raise_bounds': {'min': bounds[0], 'max': bounds[1]} if bounds else None,
-        'sacrificable': list(rules.sacrificable(hand, seat)),
         'history': [_entry(e, seat) for e in hand.history],
         'bankroll': bankroll,
         'time_bank_ms': bank_ms,

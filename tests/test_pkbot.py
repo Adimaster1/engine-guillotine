@@ -38,25 +38,37 @@ def test_preflop_decision():
     assert s.can_act(ActionCall) and not s.can_act(ActionCheck)
 
 
-def test_sacrifice_phase_on_an_extra_card():
-    s = PokerState(EXAMPLES['act', 24]['view'])
-    assert (s.street, s.phase, s.is_cursed, s.extra_cards_dealt) == ('extra', 'sacrifice', True, 1)
+def test_guillotine_phase():
+    s = PokerState(EXAMPLES['act', 5]['view'])
+    assert (s.street, s.street_cards, s.phase) == ('guillotine', 5, 'guillotine')
     assert s.legal_actions == {ActionKeep, ActionSacrifice}
-    assert s.sacrificable == ['6h'] and s.raise_bounds == (0, 0)
+    assert s.doomed_card == 'Ks' and s.cut_card is None and len(s.board) == 5
+    assert s.raise_bounds == (0, 0) and s.cost_to_call == 0
+
+
+def test_river_after_a_cut_and_after_a_save():
+    cut = PokerState(EXAMPLES['act', 6]['view'])
+    assert (cut.street, cut.phase, cut.cut_card) == ('river', 'bet', 'Ks') and cut.board == ['2c', '7d', '9h', '3s']
+    saved = PokerState(EXAMPLES['act', 23]['view'])
+    assert saved.street == 'river' and saved.cut_card is None and saved.doomed_card == 'Qd'
+    assert saved.my_sacrificed_card == 'Jc' and saved.my_hand == ['Qs'] and len(saved.board) == 5
+    assert saved.history[-3:-1] == [
+        {'street': 'river', 'street_cards': 5, 'by': 'me', 'action': 'sacrifice', 'card': 'Jc'},
+        {'street': 'river', 'street_cards': 5, 'by': 'opp', 'action': 'keep'}]
 
 
 def test_showdown_end():
     m = EXAMPLES['hand_end', 7]
     s = PokerState(m['view'], m['result'])
-    assert s.is_terminal and s.payoff == 180 and s.opp_revealed_cards == ['7c']
-    assert s.opp_sacrificed_card == '8h' and s.my_sacrificed_card is None
+    assert s.is_terminal and s.payoff == -180 and s.opp_revealed_cards == ['8h', '7c']
+    assert s.opp_sacrificed_card is None and s.cut_card == 'Ks'
     assert s.history[-1] == {'street': 'river', 'street_cards': 5, 'by': 'me', 'action': 'check'}
 
 
 def test_fold_end_reveals_nothing():
     m = EXAMPLES['hand_end', 14]
     s = PokerState(m['view'], m['result'])
-    assert s.payoff == 180 and s.opp_revealed_cards == [] and s.is_bb
+    assert s.payoff == -180 and s.opp_revealed_cards == [] and not s.is_bb
 
 
 def test_no_argument_actions_are_not_equal():
@@ -133,7 +145,7 @@ def scripted(bot, messages):
 
 
 def hello(engine=pkbot.__version__):
-    return {'type': 'hello', 'seq': 0, 'protocol': 1, 'engine': engine, 'seat': 'A',
+    return {'type': 'hello', 'seq': 0, 'protocol': 2, 'engine': engine, 'seat': 'A',
             'game': {'hands': 5, 'stack': 5000, 'sb': 10, 'bb': 20},
             'limits': {'per_action_ms': 2000, 'bank_ms': 30000, 'startup_ms': 10000}}
 
@@ -154,7 +166,7 @@ def test_runner_replies_and_survives_exceptions(capsys):
     msgs = [hello(), renumber(EXAMPLES['hand_start', 1], 1), renumber(EXAMPLES['act', 2], 2),
             renumber(EXAMPLES['hand_end', 7], 3), {'type': 'bye', 'seq': 4, 'bankroll': 180}]
     replies, _ = scripted(Broken(), msgs)
-    assert replies == [{'seq': 0, 'protocol': 1, 'pkbot': pkbot.__version__},
+    assert replies == [{'seq': 0, 'protocol': 2, 'pkbot': pkbot.__version__},
                        {'seq': 1, 'ok': True},
                        {'seq': 2, 'action': 'none'},
                        {'seq': 3, 'ok': True}]
@@ -177,12 +189,12 @@ def test_runner_passes_states_and_info():
     replies, _ = scripted(Recorder(), msgs)
     assert replies[1] == {'seq': 1, 'action': 'raise', 'to': 60}
     assert seen[0] == (pkbot.GameInfo(0, 30.0, 1), {ActionFold, ActionCall, ActionRaise})
-    assert seen[1] == (pkbot.GameInfo(180, 29.986, 1), 180)
+    assert seen[1] == (pkbot.GameInfo(-180, 29.986, 1), -180)
 
 
 def test_unreadable_view_is_answered_not_fatal(capsys):
     act = renumber(EXAMPLES['act', 2], 1)
-    act['view'] = {k: v for k, v in act['view'].items() if k != 'sacrificable'}
+    act['view'] = {k: v for k, v in act['view'].items() if k != 'doomed_card'}
     replies, _ = scripted(Broken(), [hello(), act, {'type': 'hand_start', 'seq': 2, 'view': {}}])
     assert replies[1:] == [{'seq': 1, 'action': 'none'}, {'seq': 2, 'ok': True}]
     assert 'KeyError' in capsys.readouterr().err

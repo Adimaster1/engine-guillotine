@@ -11,7 +11,7 @@
 #show link: underline
 
 #align(center)[
-  #text(size: 20pt, weight: "bold")[Blood Sacrifice Hold'em]
+  #text(size: 20pt, weight: "bold")[Guillotine Hold'em]
   #v(-6pt)
   #text(size: 13pt)[ISTC Pokerbots Mock: the bot guide]
 ]
@@ -26,7 +26,7 @@ engine and time limits. (Memory and process limits are only enforced on
 the server.)
 
 ```sh
-git clone <the kit repo> pokerbots-kit && cd pokerbots-kit
+git clone <the kit repo> engine-guillotine && cd engine-guillotine
 python3.12 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
 ./dealer play bots/my_bot.py house:caller --hands 200
@@ -38,7 +38,7 @@ On Windows use `py -3.12 -m venv .venv`, `.venv\Scripts\Activate.ps1` and
 `.\dealer` instead of `./dealer`. With pip instead of a clone:
 
 ```sh
-pip install istc-pkbots-bloodsacrifice
+pip install istc-pkbots-guillotine
 dealer new my-team
 ```
 
@@ -50,39 +50,46 @@ are 10 and 20, and the button moves every hand: seat A has it on odd
 hands, seat B on even hands. The button posts the small blind, acts first
 pre-flop and second on every later street.
 
-== The curse
+== The guillotine
 
-Pre-flop, flop and turn are played as usual. From the river on, the colour
-of each new board card decides what happens next. Red is hearts and
-diamonds; black is spades and clubs.
+Pre-flop, flop and turn are played as usual. Then the river is dealt, with
+no betting yet, and the *guillotine phase* runs.
 
-- *A red card:* one more betting round, then the showdown.
-- *A black card:* the board is _cursed_. First comes a *sacrifice phase*,
-  then a betting round.
-  - If anyone sacrificed, that betting round is the last one.
-  - If nobody did, another card is dealt after the betting round, and the
-    same rule applies to it.
+The *doomed card* is the highest-ranked of the five board cards, ace high.
+If several tie for highest, the one dealt first is doomed (flop cards count
+in the order they were dealt): on `Kh 9h 5c 2h Ks`, `Kh` is doomed.
 
-There is no limit on extra cards: a hand can run to 31 board cards.
+Both players see the river and the doomed card, then choose at the same
+time, without seeing each other's choice: *keep* both hole cards, or
+*sacrifice* one hole card, of any rank or suit, to save the doomed card.
 
-== The sacrifice phase
+#table(columns: (auto, auto, auto, auto), stroke: 0.5pt + luma(200), inset: 5pt,
+  [*Choices*], [*Doomed card*], [*Board*], [*Hole cards left*],
+  [both keep], [cut], [4 cards], [2 each],
+  [one sacrifices], [saved for both], [5 cards], [1 for the sacrificer, 2 for the other],
+  [both sacrifice], [saved for both], [5 cards], [1 each],
+)
 
-Both players choose at the same time, without seeing each other's choice:
-*keep* both hole cards, or *sacrifice* one red hole card. A sacrificed card
-is shown to both players and leaves the hand for good. Both may sacrifice
-in the same phase, and each then plays the rest of the hand with one hole
-card. A player with no red hole card can only keep (the opponent just sees
-"keep"). There is no folding in this phase.
+A sacrificed card is shown to both players and leaves the hand; so does a
+cut card. Neither ever counts again. Then comes the river's betting round,
+the last, with the big blind acting first as on every street after the
+flop. There is no folding, checking or betting in the guillotine phase.
 
-If a player is all in, betting rounds are skipped but sacrifice phases
-still run.
+A fold before the river ends the hand, so the guillotine phase never
+runs. If a player is all in, betting rounds are skipped but the guillotine
+phase still runs.
 
 == Showdown
 
 Each player makes the best five-card hand from their remaining hole cards
-(one or two) and the whole board (five cards or more). Ties split the pot.
-Both players have put in the same amount at a showdown, so there is never
-an odd chip.
+(one or two) and the final board (four or five cards): six or seven cards
+in all. Ties split the pot. Both players have put in the same amount at a
+showdown, so there is never an odd chip.
+
+An example: the board is `Qd 8s 8c 4h 3d`, so `Qd` is doomed. A holds
+`Qs Jc`, B holds `Tc Th`. If both keep, `Qd` is cut and B's tens and eights
+beat A's pair of eights. If A sacrifices `Jc`, the queen is saved and A's
+queens and eights win. If B sacrifices a ten to save it, A wins too.
 
 = Your bot
 
@@ -104,7 +111,7 @@ class MyBot(BaseBot):
         pass                         # current_state.payoff: chips won or lost this hand
 
     def get_move(self, game_info: GameInfo, current_state: PokerState):
-        if current_state.phase == 'sacrifice':
+        if current_state.phase == 'guillotine':
             return ActionKeep()
         if current_state.can_act(ActionCheck):
             return ActionCheck()
@@ -136,15 +143,14 @@ plays for you as for an illegal action (below).
 `current_state` is this hand, right now:
 
 #table(columns: (auto, 1fr), stroke: 0.5pt + luma(200), inset: 5pt,
-  [`street`], [`'pre-flop'`, `'flop'`, `'turn'`, `'river'` or `'extra'` (any card after the river)],
-  [`street_cards`], [board cards dealt so far: 0, 3, 4, 5, 6, ...],
-  [`phase`], [`'bet'`, `'sacrifice'`, or `'over'` in `on_hand_end`],
+  [`street`], [`'pre-flop'`, `'flop'`, `'turn'`, `'guillotine'` (the river is dealt; keep or sacrifice), then `'river'` (the last betting round)],
+  [`street_cards`], [board cards dealt so far: 0, 3, 4 or 5 (a cut card still counts)],
+  [`phase`], [`'bet'`, `'guillotine'`, or `'over'` in `on_hand_end`],
   [`my_hand`], [your hole cards, like `['As', 'Kd']`: two, or one after you sacrificed],
-  [`board`], [the board cards in deal order],
-  [`is_cursed`], [the newest board card is black, it is the river or later, and nobody has sacrificed: another card comes after this betting round],
-  [`extra_cards_dealt`], [board cards after the river],
+  [`board`], [the board in play, in deal order: five cards in the guillotine phase, then four if the doomed card was cut],
+  [`doomed_card`], [the doomed card, from the guillotine phase on; else `None`],
+  [`cut_card`], [the doomed card once it was cut, else `None`],
   [`my_sacrificed_card`, \ `opp_sacrificed_card`], [the card each player gave up this hand, or `None`],
-  [`sacrificable`], [your red hole cards, in a sacrifice phase],
   [`my_chips`, `opp_chips`], [chips behind (not in the pot)],
   [`my_wager`, `opp_wager`], [chips put in during this betting round],
   [`pot`], [all chips in the pot this hand],
@@ -165,8 +171,8 @@ if ActionRaise in legal:
     low, high = current_state.raise_bounds
 to_call = current_state.cost_to_call
 my_cards = current_state.my_hand
-reds = [c for c in my_cards if c[1] in 'hd']
-# street_cards, not street: every card after the river is 'extra'.
+doomed = current_state.doomed_card            # None before the river
+# street_cards, not street: 'guillotine' and 'river' are both street_cards 5.
 bets_this_street = [e for e in current_state.history
                     if e['street_cards'] == current_state.street_cards and e['action'] in ('raise', 'call')]
 ```
@@ -178,20 +184,21 @@ bets_this_street = [e for e in current_state.history
   [`ActionCheck()`], [when `cost_to_call` is 0],
   [`ActionCall()`], [match the opponent's wager],
   [`ActionRaise(amount)`], [bet or raise *to* `amount`: your total wager this round, within `raise_bounds`],
-  [`ActionKeep()`], [sacrifice phase: keep both cards],
-  [`ActionSacrifice(card)`], [sacrifice phase: give up this red hole card],
+  [`ActionKeep()`], [guillotine phase: keep both cards (the doomed card is cut unless the opponent sacrifices)],
+  [`ActionSacrifice(card)`], [guillotine phase: give up this hole card to save the doomed card],
 )
 
 An illegal action (not in `legal_actions`, a raise outside the bounds, a
-black or missing card) is replaced by *check* if that is legal, else
-*fold*, and by *keep* in a sacrifice phase. The same happens when your bot
+card you don't hold or a malformed one) is replaced by *check* if that is
+legal, else *fold*, and by *keep* in the guillotine phase. The same happens when your bot
 runs out of time or crashes. The log marks each of these with `!`.
 
-= Playing the sacrifice phase
+= Playing the guillotine
 
-The question each time: is a red hole card worth more in your hand than
-ending the curse? Giving one up stops more cards from coming, which keeps
-a hand you are ahead with; keeping lets the board run on.
+The question each time: is the doomed card worth more to you on the board
+than your weaker hole card is in your hand? Saving it costs you a card,
+and it helps the opponent too. Keeping cuts it, unless the opponent pays to
+save it.
 
 ```python
 from pkbot import ActionKeep, ActionSacrifice
@@ -200,13 +207,14 @@ from pkbot.hands import score
 
 def choose(state):
     '''
-    Sacrifice a red card the hand doesn't need (the best hand is the same
-    without it); otherwise keep.
+    Sacrifice if one hole card plus the full board beats both cards on the
+    cut board; otherwise keep.
     '''
-    best = score(state.my_hand + state.board)
-    for card in state.sacrificable:
+    cut_board = [c for c in state.board if c != state.doomed_card]
+    if_cut = score(state.my_hand + cut_board)
+    for card in state.my_hand:
         rest = [c for c in state.my_hand if c != card]
-        if score(rest + state.board) == best:
+        if score(rest + state.board) > if_cut:
             return ActionSacrifice(card)
     return ActionKeep()
 
@@ -215,7 +223,8 @@ move = choose(current_state)
 ```
 
 You learn what the opponent chose once the phase is over:
-`opp_sacrificed_card` is set, and their choice is in `history`.
+`opp_sacrificed_card` and `cut_card` are set, and both choices are in
+`history`.
 
 = Hand strength
 
@@ -231,7 +240,7 @@ from pkbot.hands import handtype, score
 
 mine = score(['As', 'Kd'] + ['Ah', '7c', '2d', 'Ks', '9s'])
 print(handtype(mine))                         # Two Pair
-board = ['2c', '7d', '9h', 'Ks', '3s', '8c']
+board = ['2c', '7d', '9h', 'Ks', '3s']
 print(score(['As', 'Kh'] + board) > score(['Qd', 'Jd'] + board))   # True
 ```
 
@@ -239,7 +248,7 @@ print(score(['As', 'Kh'] + board) > score(['Qd', 'Jd'] + board))   # True
 
 The engine's rules are in `pkbot.rules`: pure functions on hands that never
 change, so you can play a hand forward from any position. This estimates
-how often a hand wins a check-down when both players keep, curse included:
+how often a hand wins a check-down when both players keep, cut included:
 
 ```python
 import random
@@ -248,9 +257,10 @@ from pkbot import rules
 from pkbot.hands import score
 
 
-def check_down_equity(my_cards, board, gone=(), trials=200, rng=None):
+def check_down_equity(my_cards, board, gone=(), trials=200, rng=None, decided=False):
     '''
-    `gone`: cards out of the game, such as sacrificed ones.
+    `gone`: cards out of the game, such as sacrificed or cut ones.
+    `decided`: the guillotine phase is over and `board` is final.
     '''
     rng = rng or random.Random()
     unseen = [c for c in rules.DECK if c not in my_cards and c not in board and c not in gone]
@@ -260,18 +270,20 @@ def check_down_equity(my_cards, board, gone=(), trials=200, rng=None):
         rng.shuffle(rest)
         opp, deck = rest[:2], rest[2:]
         cards = list(board)
-        while len(cards) < 5:
-            cards.append(deck.pop())
-        while not rules.is_red(cards[-1]):      # cursed: nobody sacrifices, another card
-            cards.append(deck.pop())
+        if not decided:
+            while len(cards) < 5:
+                cards.append(deck.pop())
+            cards.remove(rules.doomed_card(cards))    # both keep: the doomed card is cut
         mine, theirs = score(my_cards + cards), score(opp + cards)
         wins += 1 if mine > theirs else 0.5 if mine == theirs else 0
     return wins / trials
 
 
 print(check_down_equity(['As', 'Ad'], ['2c', '7d', '9h']))
-gone = [c for c in (current_state.my_sacrificed_card, current_state.opp_sacrificed_card) if c]
-print(check_down_equity(current_state.my_hand, current_state.board, gone))
+gone = [c for c in (current_state.my_sacrificed_card, current_state.opp_sacrificed_card,
+                    current_state.cut_card) if c]
+print(check_down_equity(current_state.my_hand, current_state.board, gone,
+                        decided=current_state.street == 'river'))
 ```
 
 A whole hand can be simulated too, from the deal on:
@@ -286,8 +298,8 @@ while hand.phase != 'over':
         hand = rules.apply_bet(hand, rules.Action('check' if 'check' in rules.legal_actions(hand, hand.to_act)
                                                   else 'call'))
     else:
-        hand = rules.apply_sacrifice(hand, {'a': rules.Action('keep'), 'b': rules.Action('keep')})
-print(hand.board, dict(hand.net))
+        hand = rules.apply_guillotine(hand, {'a': rules.Action('keep'), 'b': rules.Action('keep')})
+print(hand.board, hand.cut, dict(hand.net))
 ```
 
 = Time
@@ -298,8 +310,8 @@ print(hand.board, dict(hand.net))
   [startup], [10 seconds from start until your bot answers the engine],
 )
 
-When the bank runs out, the engine plays check, else fold (keep in a
-sacrifice phase) for every decision left in the match. A bot that crashes
+When the bank runs out, the engine plays check, else fold (keep in the
+guillotine phase) for every decision left in the match. A bot that crashes
 does the same for the rest of the match. Your bot may read the clock:
 `game_info.time_bank` is the time left.
 
@@ -341,14 +353,16 @@ same checks, with its memory and process limits on top and its own deal.
 Every match is logged in TELL, one line per hand:
 
 ```
-1	A	AsKd 8h7c	r60c/kk/r120c/xk,8h/kk	2c7d9h Ks 3s	+180	14,31
+1	A	AsKd 8h7c	r60c/kk/r120c/xk,k-Ks/kk	2c7d9h Ks 3s	-180	14,31
 ```
 
 Seven fields separated by tabs (the board and holes have spaces inside):
 hand number, who had the button, both players' hole cards (A then B), the
-actions, the board, A's net, and both players' thinking time in ms. Actions
-are one segment per street, split by `/`: `f` fold, `k` check, `c` call,
-`r60` raise to 60, and `xk,8h` a sacrifice phase (A kept, B gave up 8h).
+actions, the board as dealt (a cut card included), A's net, and both
+players' thinking time in ms. Actions are one segment per street, split by
+`/`: `f` fold, `k` check, `c` call, `r60` raise to 60, and the guillotine
+phase between the turn and the river: `xk,k-Ks` (both kept, `Ks` was cut)
+or `xJc,k+Qd` (A gave up `Jc`, B kept, `Qd` was saved).
 `!i`, `!t` or `!x` after an action means the engine made it (illegal reply,
 out of time, crashed). Read logs in Python with `pkbot.tell`:
 
@@ -359,8 +373,8 @@ match = tell.load('logs/m.tell')
 print(match.header['a'], 'vs', match.header['b'], match.footer['net'])
 for hand in match.hands:
     for seg in hand.segments:
-        if seg.kind == 'sacrifice' and 'k' not in (seg.a, seg.b):
-            print('both sacrificed in hand', hand.hand)
+        if seg.kind == 'guillotine' and seg.cut:
+            print('hand', hand.hand, 'cut', seg.doomed, 'final board', hand.final_board)
         for action in seg.actions:
             if action.forced:
                 print(hand.hand, action.by, action.action, 'forced:', action.forced)

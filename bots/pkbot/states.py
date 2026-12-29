@@ -16,26 +16,29 @@ round_num: this hand's number, 1 to the match's hand count
 STREET_NAMES = {0: 'pre-flop', 3: 'flop', 4: 'turn', 5: 'river'}
 
 
-def street_name(cards):
-    return STREET_NAMES.get(cards, 'extra')
+def street_name(cards, phase=None):
+    return 'guillotine' if phase == 'guillotine' else STREET_NAMES[cards]
 
 
 class PokerState:
     '''
     One hand as your bot sees it. Cards are strings like 'As' or 'Td'.
 
-    street            'pre-flop', 'flop', 'turn', 'river' or 'extra' (cards after the river)
-    street_cards      board cards dealt so far: 0, 3, 4, 5, 6, ... (tells extra streets apart)
-    phase             'bet', 'sacrifice' (keep or give up a red hole card) or 'over'
+    street            'pre-flop', 'flop', 'turn', 'guillotine' (the river is dealt and both
+                      choose keep or sacrifice), then 'river' (the last betting round)
+    street_cards      board cards dealt so far: 0, 3, 4 or 5 (a cut card still counts)
+    phase             'bet', 'guillotine' (keep, or give up a hole card to save the doomed
+                      card) or 'over'
     is_terminal       True in on_hand_end
     my_hand           your hole cards: 2, or 1 after you sacrificed
-    board             the board cards, in deal order (5 or more from the river on)
-    is_cursed         the latest board card is black, from the river on, and nobody has
-                      sacrificed this hand: another card follows this betting round
-    extra_cards_dealt board cards after the river
+    board             the board in play, in deal order: 5 cards in the guillotine phase,
+                      4 after the doomed card is cut, 5 if it was saved
+    doomed_card       the river's doomed card (the highest board card, the first dealt on
+                      a tie), from the guillotine phase on; else None
+    cut_card          the doomed card once cut (both kept), else None
     my_sacrificed_card, opp_sacrificed_card
-                      the card each player gave up this hand, or None
-    sacrificable      your red hole cards, in a sacrifice phase (else empty)
+                      the card each player gave up this hand, or None (the opponent's
+                      shows only after both have chosen)
     opp_revealed_cards
                       the opponent's hole cards at a showdown, in on_hand_end (else empty)
     my_chips, opp_chips   chips behind (not yet in the pot)
@@ -48,23 +51,23 @@ class PokerState:
     payoff            chips you won (+) or lost (-) this hand, in on_hand_end (else 0)
     history           this hand's actions so far: dicts with street (a name, as above),
                       street_cards, by ('me' or 'opp'), action, and to (blind, call,
-                      raise) or card (sacrifice)
+                      raise) or card (sacrifice); keep and sacrifice entries are on the
+                      river (street_cards 5) and appear only once both have chosen
     view              the engine's message as sent, for anything not above
     '''
 
     def __init__(self, view, result=None):
         self.view = view
         self.street_cards = view['street']
-        self.street = street_name(self.street_cards)
+        self.street = street_name(self.street_cards, view['phase'])
         self.phase = view['phase']
         self.is_terminal = view['phase'] == 'over'
         self.my_hand = list(view['my_cards'])
         self.board = list(view['board'])
-        self.is_cursed = view['is_cursed']
-        self.extra_cards_dealt = view['extra_cards_dealt']
+        self.doomed_card = view['doomed_card']
+        self.cut_card = view['cut_card']
         self.my_sacrificed_card = view['my_sacrificed_card']
         self.opp_sacrificed_card = view['opp_sacrificed_card']
-        self.sacrificable = list(view['sacrificable'])
         self.opp_revealed_cards = list((result or {}).get('opp_cards') or [])
         self.my_chips = view['my_stack']
         self.opp_chips = view['opp_stack']

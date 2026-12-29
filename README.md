@@ -1,4 +1,4 @@
-# ISTC Pokerbots: Blood Sacrifice Hold'em kit
+# ISTC Pokerbots: Guillotine Hold'em kit
 
 The engine, the `pkbot` package and the `dealer` tool for the ISTC
 Pokerbots Mock (All-Nighter Edition).
@@ -11,7 +11,7 @@ separate from everything else.
 macOS and Linux:
 
 ```sh
-git clone <this repo> && cd pokerbots-kit
+git clone <this repo> && cd engine-guillotine
 python3.12 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
 ./dealer version
@@ -20,7 +20,7 @@ python -m pip install -r requirements.txt
 Windows (PowerShell):
 
 ```powershell
-git clone <this repo>; cd pokerbots-kit
+git clone <this repo>; cd engine-guillotine
 py -3.12 -m venv .venv; .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 .\dealer version
@@ -29,7 +29,7 @@ python -m pip install -r requirements.txt
 Activate the venv again in each new terminal. Write your bot in `bots/my_bot.py`; you upload only that file.
 
 Want `dealer` from any folder? Add this folder to your `PATH`, or
-`pip install istc-pkbots-bloodsacrifice` and run `dealer new my-bot`.
+`pip install istc-pkbots-guillotine` and run `dealer new my-bot`.
 
 ## Layout
 

@@ -1,5 +1,5 @@
 """Reference check for the TELL golden files: parses each .tell file, replays
-every hand under the Blood Sacrifice rules (contracts/bot-view.md, betting
+every hand under the Guillotine Hold'em rules (contracts/bot-view.md, betting
 rules; VARIANT.md), scores showdowns by brute force over every 5-card
 subset, and checks each hand's net and the footer. Then compares the parse
 with the file's .expected.json, the canonical form both parsers (pkbot.tell,
@@ -20,10 +20,9 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 RANKS = "23456789TJQKA"
-RED = set("hd")
 CARD = re.compile(r"^[2-9TJQKA][cdhs]$")
 BET_TOKEN = re.compile(r"(f|k|c|r\d+)(?:!([itx]))?")
-SAC = re.compile(r"^x(k|[2-9TJQKA][cdhs])(?:!([itx]))?,(k|[2-9TJQKA][cdhs])(?:!([itx]))?$")
+GUILLOTINE = re.compile(r"^x(k|[2-9TJQKA][cdhs])(?:!([itx]))?,(k|[2-9TJQKA][cdhs])(?:!([itx]))?([-+])([2-9TJQKA][cdhs])$")
 
 
 class Bad(Exception):
@@ -43,11 +42,12 @@ def cards(s):
 
 def parse_segment(seg):
     if seg.startswith("x"):
-        m = SAC.match(seg)
+        m = GUILLOTINE.match(seg)
         if not m:
-            raise Bad(f"bad sacrifice segment {seg!r}")
-        a, fa, b, fb = m.groups()
-        return {"kind": "sacrifice", "a": a, "b": b, "forced": {"a": fa, "b": fb}}
+            raise Bad(f"bad guillotine segment {seg!r}")
+        a, fa, b, fb, mark, doomed = m.groups()
+        return {"kind": "guillotine", "a": a, "b": b, "forced": {"a": fa, "b": fb},
+                "doomed": doomed, "cut": mark == "-"}
     tokens, pos = [], 0
     while pos < len(seg):
         m = BET_TOKEN.match(seg, pos)
@@ -85,7 +85,7 @@ def fields(text):
 def add_actors(segments, button):
     """Heads-up, so actions alternate inside a betting segment: the button
     acts first pre-flop (segment 0), the other seat first on every later
-    street. Sacrifice segments name both seats already."""
+    street. Guillotine segments name both seats already."""
     btn = button.lower()
     other = "b" if btn == "a" else "a"
     for i, seg in enumerate(segments):
@@ -102,7 +102,7 @@ def parse(path):
     if lines and lines[-1] == "":
         lines.pop()
     m = re.match(r"^#!tell (\d+) (.+)$", lines[0])
-    if not m or m.group(1) != "1":
+    if not m or m.group(1) != "2":
         raise Bad("header")
     header = fields(m.group(2))
     for seat, line in zip("ab", lines[1:3]):
@@ -191,7 +191,7 @@ def replay(h, hd):
     known = all("??" not in holes[s] for s in "ab")
     segs = list(h["segments"])
     board = h["board"]
-    stats = {"showdown": False, "cursed": False, "sacrifices": {"a": 0, "b": 0},
+    stats = {"showdown": False, "guillotine": False, "cut": False, "sacrifices": {"a": 0, "b": 0},
              "illegal": {"a": 0, "b": 0}, "timeouts": {"a": 0, "b": 0}}
 
     def count_forced(seat, letter):
@@ -293,42 +293,50 @@ def replay(h, hd):
             if segs or len(board) != street:
                 raise Bad("cards or actions after the hand ended")
             return finish(folder), stats
-    pos = 5
-    while True:
-        if len(board) < pos:
-            raise Bad("board too short")
-        card = board[pos - 1]
-        sacrificed = False
-        if card[1] not in RED:
-            stats["cursed"] = True
-            seg = take()
-            if seg["kind"] != "sacrifice":
-                raise Bad(f"black card {card} without a sacrifice phase")
-            for s in "ab":
-                choice = seg[s]
-                if seg["forced"][s]:
-                    if choice != "k":
-                        raise Bad(f"forced sacrifice choice {choice} (the engine plays k)")
-                    count_forced(s, seg["forced"][s])
-                if choice == "k":
-                    continue
-                if choice[1] not in RED or choice not in holes[s]:
-                    raise Bad(f"illegal sacrifice {choice} by {s} (should have been written k)")
-                holes[s].remove(choice)
-                stats["sacrifices"][s] += 1
-                sacrificed = True
-        folder = bet_round(take(), other, {"a": 0, "b": 0})
-        if folder or card[1] in RED or sacrificed:
-            if segs or len(board) != pos:
-                raise Bad("cards or actions after the hand ended")
-            return finish(folder), stats
-        pos += 1
+    # The river: dealt with no betting before the guillotine phase.
+    if len(board) != 5:
+        raise Bad("a hand past the turn needs a 5-card board")
+    seg = take()
+    if seg["kind"] != "guillotine":
+        raise Bad("the river must be followed by the guillotine phase")
+    # Highest rank, ace high; the first dealt on a tie. Worked out here from
+    # scratch, not taken from the file.
+    top = max(RANKS.index(c[0]) for c in board)
+    doomed = next(c for c in board if RANKS.index(c[0]) == top)
+    if seg["doomed"] != doomed:
+        raise Bad(f"doomed card {seg['doomed']} in file, the board dooms {doomed}")
+    stats["guillotine"] = True
+    for s in "ab":
+        choice = seg[s]
+        if seg["forced"][s]:
+            if choice != "k":
+                raise Bad(f"forced guillotine choice {choice} (the engine plays k)")
+            count_forced(s, seg["forced"][s])
+        if choice == "k":
+            continue
+        if choice not in holes[s] and "??" not in holes[s]:
+            raise Bad(f"{s} sacrificed {choice}, not a hole card (should have been written k)")
+        if choice in holes[s]:
+            holes[s].remove(choice)
+        else:
+            holes[s].remove("??")
+        stats["sacrifices"][s] += 1
+    cut = seg["a"] == "k" and seg["b"] == "k"
+    if seg["cut"] != cut:
+        raise Bad("the doomed card is cut exactly when both keep")
+    if cut:
+        stats["cut"] = True
+        board = [c for c in board if c != doomed]
+    folder = bet_round(take(), other, {"a": 0, "b": 0})
+    if segs:
+        raise Bad("actions after the river's betting round")
+    return finish(folder), stats
 
 
 def check_file(path):
     doc = parse(path)
     hd, hands, ft = doc["header"], doc["hands"], doc["footer"]
-    totals = {"net": 0, "showdowns": 0, "curses": 0, "sac": {"a": 0, "b": 0}, "t": {"a": 0, "b": 0},
+    totals = {"net": 0, "showdowns": 0, "cuts": 0, "sac": {"a": 0, "b": 0}, "t": {"a": 0, "b": 0},
               "illegal": {"a": 0, "b": 0}, "timeouts": {"a": 0, "b": 0}}
     if [h["hand"] for h in hands] != list(range(1, len(hands) + 1)):
         raise Bad("hand numbers not 1..n")
@@ -343,7 +351,7 @@ def check_file(path):
             raise Bad(f"hand {h['hand']}: net {h['net']} in file, replay gives {net}")
         totals["net"] += net
         totals["showdowns"] += st["showdown"]
-        totals["curses"] += st["cursed"]
+        totals["cuts"] += st["cut"]
         for s in "ab":
             totals["sac"][s] += st["sacrifices"][s]
             totals["t"][s] += h["time_ms"][s]
@@ -356,7 +364,7 @@ def check_file(path):
         "hands": len(hands),
         "showdowns": totals["showdowns"],
         "time_ms": totals["t"],
-        "curses": totals["curses"],
+        "cuts": totals["cuts"],
         "sacrifices": totals["sac"],
         "illegal": totals["illegal"],
         "timeouts": totals["timeouts"],

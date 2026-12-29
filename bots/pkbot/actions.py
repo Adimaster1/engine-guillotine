@@ -29,8 +29,8 @@ ActionFold = _action('ActionFold', [])
 ActionCall = _action('ActionCall', [])
 ActionCheck = _action('ActionCheck', [])
 ActionRaise = _action('ActionRaise', ['amount'])          # bet or raise to `amount`: your total wager this round
-ActionKeep = _action('ActionKeep', [])                     # sacrifice phase: keep both hole cards
-ActionSacrifice = _action('ActionSacrifice', ['card'])     # sacrifice phase: give up this red hole card
+ActionKeep = _action('ActionKeep', [])                     # guillotine phase: keep both hole cards
+ActionSacrifice = _action('ActionSacrifice', ['card'])     # guillotine phase: give up this hole card to save the doomed card
 
 # The engine's name for each action (contracts/bot-view.md), and back.
 NAMES = {ActionFold: 'fold', ActionCall: 'call', ActionCheck: 'check', ActionRaise: 'raise',

@@ -16,11 +16,11 @@ import gzip
 import re
 from dataclasses import asdict, dataclass, field
 
-from .rules import DECK_SET, other
+from .rules import DECK_SET, doomed_card, other
 
-VERSION = 1
+VERSION = 2
 BET_TOKEN = re.compile(r'(f|k|c|r\d+)(?:!([itx]))?')
-SACRIFICE = re.compile(r'^x(k|[2-9TJQKA][cdhs])(?:!([itx]))?,(k|[2-9TJQKA][cdhs])(?:!([itx]))?$')
+GUILLOTINE = re.compile(r'^x(k|[2-9TJQKA][cdhs])(?:!([itx]))?,(k|[2-9TJQKA][cdhs])(?:!([itx]))?([-+])([2-9TJQKA][cdhs])$')
 BET_NAMES = {'f': 'fold', 'k': 'check', 'c': 'call'}
 
 
@@ -38,11 +38,13 @@ class Action:
 
 @dataclass
 class Segment:
-    kind: str                                      # 'bet' or 'sacrifice'
+    kind: str                                      # 'bet' or 'guillotine'
     actions: list = field(default_factory=list)    # bet: Actions in order
-    a: str | None = None                           # sacrifice: 'k' (keep) or the card A gave up
+    a: str | None = None                           # guillotine: 'k' (keep) or the card A sacrificed
     b: str | None = None
-    forced: dict = field(default_factory=dict)     # sacrifice: seat -> forced letter or None
+    forced: dict = field(default_factory=dict)     # guillotine: seat -> forced letter or None
+    doomed: str | None = None                      # guillotine: the doomed card
+    cut: bool | None = None                        # guillotine: True if it was cut (both kept)
 
 
 @dataclass
@@ -51,7 +53,7 @@ class Hand:
     button: str                  # 'A' or 'B'
     holes: dict                  # seat -> two cards as dealt ('??' where hidden)
     segments: list
-    board: list                  # every board card, in deal order
+    board: list                  # every board card dealt, in deal order (a cut card included)
     net: int                     # chips A won (B's is -net)
     time_ms: dict                # seat -> thinking time this hand
 
@@ -61,13 +63,29 @@ class Hand:
         '''
         segs = []
         for s in self.segments:
-            if s.kind == 'sacrifice':
-                segs.append({'kind': 'sacrifice', 'a': s.a, 'b': s.b, 'forced': dict(s.forced)})
+            if s.kind == 'guillotine':
+                segs.append({'kind': 'guillotine', 'a': s.a, 'b': s.b, 'forced': dict(s.forced),
+                             'doomed': s.doomed, 'cut': s.cut})
             else:
                 segs.append({'kind': 'bet', 'actions': [
                     {k: v for k, v in asdict(a).items() if v is not None} for a in s.actions]})
         return {'hand': self.hand, 'button': self.button, 'holes': self.holes, 'segments': segs,
                 'board': self.board, 'net': self.net, 'time_ms': self.time_ms}
+
+    @property
+    def guillotine(self):
+        '''
+        The guillotine segment, or None if the hand ended before the river.
+        '''
+        return next((s for s in self.segments if s.kind == 'guillotine'), None)
+
+    @property
+    def final_board(self):
+        '''
+        The board the hand was scored on: without the cut card, if one was cut.
+        '''
+        g = self.guillotine
+        return [c for c in self.board if not (g and g.cut and c == g.doomed)]
 
 
 @dataclass
@@ -106,11 +124,14 @@ def _cards(text):
 
 def _segment(text, actor):
     if text.startswith('x'):
-        m = SACRIFICE.match(text)
+        m = GUILLOTINE.match(text)
         if not m:
-            raise TellError(f'bad sacrifice segment {text!r}')
-        a, fa, b, fb = m.groups()
-        return Segment('sacrifice', a=a, b=b, forced={'a': fa, 'b': fb})
+            raise TellError(f'bad guillotine segment {text!r}')
+        a, fa, b, fb, mark, doomed = m.groups()
+        cut = mark == '-'
+        if cut != (a == 'k' and b == 'k'):
+            raise TellError(f'guillotine segment {text!r}: the doomed card is cut exactly when both keep')
+        return Segment('guillotine', a=a, b=b, forced={'a': fa, 'b': fb}, doomed=doomed, cut=cut)
     seg, pos = Segment('bet'), 0
     while pos < len(text):
         m = BET_TOKEN.match(text, pos)
@@ -147,11 +168,15 @@ def parse_hand(line):
     if len(holes['a']) != 2 or len(holes['b']) != 2:
         raise TellError(f'bad holes {f[2]!r}: two cards a seat')
     try:
-        return Hand(hand=int(number), button=button, holes=holes, segments=segments,
+        hand = Hand(hand=int(number), button=button, holes=holes, segments=segments,
                     board=[c for street in board.split(' ') if street for c in _cards(street)],
                     net=int(net), time_ms={'a': int(a_ms), 'b': int(b_ms)})
     except ValueError as e:
         raise TellError(f'bad hand line: {e}') from None
+    g = hand.guillotine
+    if g and (len(hand.board) != 5 or g.doomed != doomed_card(hand.board)):
+        raise TellError(f'hand {hand.hand}: {g.doomed} is not the doomed card of the board')
+    return hand
 
 
 def _lines(path):

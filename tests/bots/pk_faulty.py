@@ -24,7 +24,7 @@ class Faulty(BaseBot):
             raise RuntimeError('get_move broke')
         if self.calls % 5 == 0:
             return None
-        if state.phase == 'sacrifice':
+        if state.phase == 'guillotine':
             return ActionKeep()
         if state.can_act(ActionRaise) and state.street == 'flop':
             return ActionRaise(np.int64(state.raise_bounds[0]))

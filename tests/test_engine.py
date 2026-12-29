@@ -35,21 +35,23 @@ def forced(result, seat):
 
 # --- views: the contract's examples -------------------------------------------
 
-# The deals behind the examples (A's holes, B's holes, board). Hand 9's A
-# holes aren't shown in the contract; any cards not in play will do.
-DEALS = {
-    1: ('As Kd', '8h 7c', '2c 7d 9h Ks 3s'),
-    3: ('Td 9d', 'Ah Ac', '5s 6s 7c'),
-    5: ('6h 6s', 'Jc 3h', 'Qs 8c 2d 5d Tc 4s Kd'),
-    9: ('2c 3c', 'As Qh', '2s 7h Jc 4d 8s'),
-}
+# The deals behind the examples (A's holes, B's holes, board): the golden
+# TELL files they were made from (tests/golden/make_view_examples.py).
+GOLDEN_DIR = HERE / 'golden'
+
+
+def golden_deal(v):
+    from pkbot import tell
+    name = 'guillotine' if v['seat'] == 'B' else 'tell-example'
+    h = tell.load(GOLDEN_DIR / f'{name}.tell').hands[v['hand'] - 1]
+    return h.holes['a'], h.holes['b'], h.board
 
 
 def example_hand(v):
     '''
     Replays an example view's history from its deal; returns the hand.
     '''
-    a, b, board = (s.split() for s in DEALS[v['hand']])
+    a, b, board = golden_deal(v)
     head = a + b + board
     deck = head + [c for c in rules.DECK if c not in head]
     game = Game(hands=v['hands'])
@@ -62,7 +64,7 @@ def example_hand(v):
         if e['action'] in ('keep', 'sacrifice'):
             pending[seat] = Action(e['action'], card=e.get('card'))
             if len(pending) == 2:
-                hand, pending = rules.apply_sacrifice(hand, pending), {}
+                hand, pending = rules.apply_guillotine(hand, pending), {}
         else:
             hand = rules.apply_bet(hand, Action(e['action'], to=e['to'] if e['action'] == 'raise' else None))
     return hand
@@ -92,11 +94,11 @@ def test_message_stream(tmp_path, monkeypatch):
     for seat in 'AB':
         monkeypatch.setenv(f'PKB_TEST_RECORD_{seat}', str(tmp_path / seat))
     res = play('recorder', 'recorder', hands=40, seed=11)
-    assert res.stats()['curses'] > 0   # seed with sacrifice phases in it
+    assert res.stats()['cuts'] > 0   # seed with guillotine phases in it
     for seat in 'AB':
         msgs = json.loads((tmp_path / seat).read_text())
         assert [m['seq'] for m in msgs] == list(range(len(msgs)))
-        assert msgs[0]['type'] == 'hello' and msgs[0]['seat'] == seat and msgs[0]['protocol'] == 1
+        assert msgs[0]['type'] == 'hello' and msgs[0]['seat'] == seat and msgs[0]['protocol'] == 2
         assert msgs[-1] == {'type': 'bye', 'seq': len(msgs) - 1, 'bankroll': res.net[seat.lower()]}
         hand_no, bank = 0, 30000
         for m in msgs[1:-1]:
@@ -108,15 +110,45 @@ def test_message_stream(tmp_path, monkeypatch):
                 assert v['hand'] == hand_no and v['phase'] == 'bet' and v['legal_actions'] == []
             elif m['type'] == 'act':
                 assert v['hand'] == hand_no and v['legal_actions']
-                if v['phase'] == 'sacrifice':
-                    # Nothing from this sacrifice phase is visible yet.
-                    assert not any(e['street'] == v['street'] and e['action'] in ('keep', 'sacrifice')
-                                   for e in v['history'])
+                if v['phase'] == 'guillotine':
+                    # Nothing from the guillotine phase is visible yet.
+                    assert v['street'] == 5 and v['doomed_card'] and v['cut_card'] is None
+                    assert not any(e['action'] in ('keep', 'sacrifice') for e in v['history'])
+                    assert v['legal_actions'] == ['keep', 'sacrifice']
             else:
                 assert m['type'] == 'hand_end' and v['phase'] == 'over'
                 h = res.hands[hand_no - 1]
                 assert m['result']['delta'] == h.net[seat.lower()]
         assert hand_no == 40
+
+
+def test_nothing_of_the_opponents_choice_reaches_a_bot_before_the_reveal(tmp_path, monkeypatch):
+    # Seat A records; seat B keeps in one match and sacrifices in the other,
+    # same seed, both check/call. Until A's guillotine reply each hand, A must
+    # get the same messages, whatever B chose (thinking time aside).
+    runs = {}
+    for b in ('caller', 'sacrificer'):
+        monkeypatch.setenv('PKB_TEST_RECORD_A', str(tmp_path / b))
+        play('recorder', b, hands=20, seed=4)
+        runs[b] = json.loads((tmp_path / b).read_text())
+
+    def before_reveal(msgs):
+        out, done, hand = {}, set(), None
+        for m in msgs:
+            if m['type'] == 'hand_start':
+                hand = m['view']['hand']
+                out[hand] = []
+            if hand is None or hand in done:
+                continue
+            v = {k: x for k, x in m['view'].items() if k not in ('time_bank_ms', 'bankroll')}
+            out[hand].append((m['type'], v))
+            if m['type'] == 'act' and v['phase'] == 'guillotine':
+                done.add(hand)
+        return {h: out[h] for h in done}
+
+    keep, sac = before_reveal(runs['caller']), before_reveal(runs['sacrificer'])
+    assert keep.keys() == sac.keys() and len(keep) == 20
+    assert keep == sac
 
 
 def test_same_seed_same_match():

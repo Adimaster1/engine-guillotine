@@ -1,7 +1,7 @@
 {
  "header": {
   "match": "m_engine_faults",
-  "engine": "1.0.0.dev0",
+  "engine": "1.0.0rc1",
   "hands": 12,
   "stack": 5000,
   "sb": 10,
@@ -72,7 +72,7 @@
    "net": 10,
    "time_ms": {
     "a": 0,
-    "b": 152
+    "b": 157
    }
   },
   {
@@ -136,7 +136,7 @@
    "net": 10,
    "time_ms": {
     "a": 0,
-    "b": 152
+    "b": 158
    }
   },
   {
@@ -200,7 +200,7 @@
    "net": 10,
    "time_ms": {
     "a": 0,
-    "b": 152
+    "b": 149
    }
   },
   {
@@ -260,6 +260,17 @@
      ]
     },
     {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": "i",
+      "b": "t"
+     },
+     "doomed": "As",
+     "cut": true
+    },
+    {
      "kind": "bet",
      "actions": [
       {
@@ -285,7 +296,7 @@
    "net": 20,
    "time_ms": {
     "a": 0,
-    "b": 500
+    "b": 600
    }
   },
   {
@@ -317,7 +328,7 @@
    "net": 10,
    "time_ms": {
     "a": 0,
-    "b": 258
+    "b": 300
    }
   },
   {
@@ -349,7 +360,7 @@
    "net": -10,
    "time_ms": {
     "a": 0,
-    "b": 0
+    "b": 14
    }
   },
   {
@@ -381,7 +392,7 @@
    "net": 10,
    "time_ms": {
     "a": 0,
-    "b": 153
+    "b": 122
    }
   },
   {
@@ -402,15 +413,79 @@
      "kind": "bet",
      "actions": [
       {
-       "action": "fold",
+       "action": "call",
+       "by": "a"
+      },
+      {
+       "action": "check",
+       "forced": "t",
+       "by": "b"
+      }
+     ]
+    },
+    {
+     "kind": "bet",
+     "actions": [
+      {
+       "action": "check",
+       "forced": "t",
+       "by": "b"
+      },
+      {
+       "action": "check",
+       "by": "a"
+      }
+     ]
+    },
+    {
+     "kind": "bet",
+     "actions": [
+      {
+       "action": "check",
+       "forced": "t",
+       "by": "b"
+      },
+      {
+       "action": "check",
+       "by": "a"
+      }
+     ]
+    },
+    {
+     "kind": "guillotine",
+     "a": "k",
+     "b": "k",
+     "forced": {
+      "a": "i",
+      "b": "t"
+     },
+     "doomed": "Jh",
+     "cut": true
+    },
+    {
+     "kind": "bet",
+     "actions": [
+      {
+       "action": "check",
+       "forced": "t",
+       "by": "b"
+      },
+      {
+       "action": "check",
        "forced": "i",
        "by": "a"
       }
      ]
     }
    ],
-   "board": [],
-   "net": -10,
+   "board": [
+    "3h",
+    "2c",
+    "7s",
+    "Jh",
+    "5c"
+   ],
+   "net": -20,
    "time_ms": {
     "a": 0,
     "b": 0
@@ -445,30 +520,30 @@
    "net": 10,
    "time_ms": {
     "a": 0,
-    "b": 133
+    "b": 0
    }
   }
  ],
  "footer": {
   "net": {
-   "a": 30,
-   "b": -30
+   "a": 20,
+   "b": -20
   },
   "hands": 12,
-  "showdowns": 1,
+  "showdowns": 2,
   "time_ms": {
    "a": 0,
    "b": 1500
   },
   "illegal": {
-   "a": 6,
+   "a": 8,
    "b": 0
   },
   "timeouts": {
    "a": 0,
-   "b": 10
+   "b": 16
   },
-  "curses": 0,
+  "cuts": 2,
   "sacrifices": {
    "a": 0,
    "b": 0

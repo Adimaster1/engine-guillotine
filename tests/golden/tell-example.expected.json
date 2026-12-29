@@ -66,13 +66,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
+     "kind": "guillotine",
      "a": "k",
-     "b": "8h",
+     "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
+     },
+     "doomed": "Ks",
+     "cut": true
     },
     {
      "kind": "bet",
@@ -95,7 +97,7 @@
     "Ks",
     "3s"
    ],
-   "net": 180,
+   "net": -180,
    "time_ms": {
     "a": 14,
     "b": 31
@@ -106,12 +108,12 @@
    "button": "B",
    "holes": {
     "a": [
-     "9s",
-     "9d"
-    ],
-    "b": [
      "Qh",
      "4c"
+    ],
+    "b": [
+     "9s",
+     "9d"
     ]
    },
    "segments": [
@@ -200,8 +202,8 @@
      "3c"
     ],
     "b": [
-     "??",
-     "??"
+     "Jh",
+     "2s"
     ]
    },
    "segments": [
@@ -233,12 +235,12 @@
    "button": "A",
    "holes": {
     "a": [
-     "6h",
-     "6s"
+     "Qs",
+     "Jc"
     ],
     "b": [
-     "Jc",
-     "3h"
+     "Tc",
+     "Th"
     ]
    },
    "segments": [
@@ -246,12 +248,11 @@
      "kind": "bet",
      "actions": [
       {
-       "action": "raise",
-       "to": 40,
-       "by": "a"
-      },
-      {
        "action": "call",
+       "by": "a"
+      },
+      {
+       "action": "check",
        "by": "b"
       }
      ]
@@ -283,48 +284,15 @@
      ]
     },
     {
-     "kind": "sacrifice",
-     "a": "k",
+     "kind": "guillotine",
+     "a": "Jc",
      "b": "k",
      "forced": {
       "a": null,
       "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
-    },
-    {
-     "kind": "sacrifice",
-     "a": "k",
-     "b": "k",
-     "forced": {
-      "a": null,
-      "b": null
-     }
-    },
-    {
-     "kind": "bet",
-     "actions": [
-      {
-       "action": "check",
-       "by": "b"
-      },
-      {
-       "action": "check",
-       "by": "a"
-      }
-     ]
+     },
+     "doomed": "Qd",
+     "cut": false
     },
     {
      "kind": "bet",
@@ -341,15 +309,13 @@
     }
    ],
    "board": [
-    "Qs",
+    "Qd",
+    "8s",
     "8c",
-    "2d",
-    "5d",
-    "Tc",
-    "4s",
-    "Kd"
+    "4h",
+    "3d"
    ],
-   "net": 40,
+   "net": 20,
    "time_ms": {
     "a": 6,
     "b": 5
@@ -358,8 +324,8 @@
  ],
  "footer": {
   "net": {
-   "a": 30,
-   "b": -30
+   "a": -350,
+   "b": 350
   },
   "hands": 5,
   "showdowns": 2,
@@ -375,10 +341,10 @@
    "a": 1,
    "b": 0
   },
-  "curses": 2,
+  "cuts": 1,
   "sacrifices": {
-   "a": 0,
-   "b": 1
+   "a": 1,
+   "b": 0
   }
  }
 }

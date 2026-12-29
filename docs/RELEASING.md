@@ -25,7 +25,7 @@ Release candidates are for the platform (S2's worker image) and testers.
 Install one with:
 
 ```sh
-python -m pip install --pre -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ istc-pkbots-bloodsacrifice==1.0.0rc1
+python -m pip install --pre -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ istc-pkbots-guillotine==1.0.0rc1
 ```
 
 Participants get final versions only. Mid-event fixes: bump the patch

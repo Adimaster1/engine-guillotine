@@ -104,7 +104,7 @@ def legal_choice(rng, v):
         lo, hi = v['raise_bounds']['min'], v['raise_bounds']['max']
         return {'action': 'raise', 'to': rng.choice([lo, hi, rng.randint(lo, hi)])}
     if kind == 'sacrifice':
-        return {'action': 'sacrifice', 'card': rng.choice(v['sacrificable'])}
+        return {'action': 'sacrifice', 'card': rng.choice(v['my_cards'])}
     return {'action': kind}
 
 
@@ -121,7 +121,7 @@ def junk(rng, v, seq):
         {'seq': seq, 'action': 'raise', 'to': True},
         {'seq': seq, 'action': 'raise', 'to': str(lo)},
         {'seq': seq, 'action': 'raise'},
-        {'seq': seq, 'action': 'sacrifice', 'card': 'As'},
+        {'seq': seq, 'action': 'sacrifice', 'card': v['board'][0] if v['board'] else 'as'},
         {'seq': seq, 'action': 'sacrifice', 'card': 'Xx'},
         {'seq': seq, 'action': 'sacrifice', 'card': None},
         {'seq': seq, 'action': 'sacrifice', 'card': ['Kd']},
@@ -151,7 +151,7 @@ def fuzz_bot(seed, illegal=0.0, stale=0.0, slow=0.0, slow_s=0.0, crash=0.0):
         for msg in _lines(sock):
             kind, seq = msg['type'], msg['seq']
             if kind == 'hello':
-                _send(sock, {'seq': 0, 'protocol': 1, 'pkbot': 'fuzz'})
+                _send(sock, {'seq': 0, 'protocol': 2, 'pkbot': 'fuzz'})
             elif kind in ('hand_start', 'hand_end'):
                 _send(sock, {'seq': seq, 'ok': True})
             elif kind == 'act':

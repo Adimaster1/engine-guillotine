@@ -119,24 +119,24 @@ def test_read_matches_the_kit_mockup(capsys):
                  'Notato (you)     raises to 60                        80        4940        4980',
                  'Fold Club        calls 40                           120        4940        4940',
                  'Fold Club        bets 120                           240        4940        4820',
-                 'Fold Club        sacrifices 8♥                 curse ends',
-                 'Notato (you)     A♠ K♦       pair of kings         wins 360',
-                 'Fold Club        7♣          pair of sevens',
+                 'Fold Club        keeps                              cut',
+                 'Notato (you)     A♠ K♦       ace high',
+                 'Fold Club        8♥ 7♣       pair of sevens         wins 360',
                  'Thinking time   Notato (you) 14 ms   Fold Club 31 ms']:
         assert want in lines
-    assert 'RIVER  3♠   cursed' in out
+    assert 'RIVER  3♠   doomed K♠' in out and 'SHOWDOWN    board 2♣ 7♦ 9♥ 3♠' in out
 
 
 @pytest.mark.parametrize('flags, hands', [
     (['--showdowns'], [1, 5]),
     (['--folds'], [2, 3, 4]),
     (['--forced'], [4]),
-    (['--cursed'], [1, 5]),
-    (['--sacrifices'], [1]),
-    (['--board', '7+'], [5]),
+    (['--cuts'], [1]),
+    (['--sacrifices'], [5]),
+    (['--board', '5'], [1, 5]),
     (['--biggest', 1], [3]),
-    (['--worst', 1, '--as', 'A'], [3]),
-    (['--worst', 1, '--as', 'B'], [1]),
+    (['--worst', 1, '--as', 'A'], [1]),   # -180 in hands 1 and 3: the first
+    (['--worst', 1, '--as', 'B'], [5]),
     (['--from', 2, '--to', 3], [2, 3]),
 ])
 def test_read_filters(capsys, flags, hands):
@@ -154,21 +154,21 @@ def test_read_marks_your_bot_by_config_name(capsys, tmp_path):
 
 
 def test_read_compact_graph_and_ascii(capsys):
-    code, out = dealer(capsys, 'read', GOLDEN / 'engine-long-boards.tell', '--no-color', '--ascii')
+    code, out = dealer(capsys, 'read', GOLDEN / 'engine-keep.tell', '--no-color', '--ascii')
     assert code == 0 and '40 hands: one line each' in out and '♠' not in out
-    code, out = dealer(capsys, 'read', GOLDEN / 'engine-long-boards.tell', '--graph', '--no-color')
+    code, out = dealer(capsys, 'read', GOLDEN / 'engine-keep.tell', '--graph', '--no-color')
     assert code == 0 and 'running total over 40 hands' in out
 
 
 def test_read_hidden_holes_that_sacrificed(capsys, tmp_path):
-    # B's holes hidden; B sacrificed 8h, so the replay must give B that card.
+    # A's holes hidden; A sacrificed Jc, so the replay must give A that card.
     log = tmp_path / 'm.tell'
-    log.write_text(EXAMPLE.read_text().replace('AsKd 8h7c', 'AsKd ????'))
-    code, out = dealer(capsys, 'read', log, '--hand', 1, '--no-color')
+    log.write_text(EXAMPLE.read_text().replace('QsJc TcTh', '???? TcTh'))
+    code, out = dealer(capsys, 'read', log, '--hand', 5, '--no-color')
     assert code == 0
-    assert 'sacrifices 8♥' in out and 'wins 360' in out
+    assert 'sacrifices J♣' in out and 'wins 40' in out and 'saved' in out
     showdown = out[out.index('SHOWDOWN'):]
-    assert 'Fold Club  ??' in showdown and '7♣' not in showdown
+    assert 'Notato     ??' in showdown and 'Q♠' not in showdown
 
 
 def test_bench_needs_a_match(tmp_path):
@@ -179,8 +179,8 @@ def test_bench_needs_a_match(tmp_path):
 def test_stats(capsys):
     code, out = dealer(capsys, 'stats', GOLDEN / 'engine-faults.tell', '--by-street')
     assert code == 0
-    assert 'forced: illegal                    6               0' in out
-    assert 'forced: out of time                0              10' in out
+    assert 'forced: illegal                    8               0' in out
+    assert 'forced: out of time                0              16' in out
     assert 'pre-flop' in out
 
 

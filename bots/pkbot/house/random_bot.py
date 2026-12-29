@@ -18,7 +18,7 @@ class RandomBot(BaseBot):
             # Mostly small raises, sometimes all in.
             return ActionRaise(hi if self.rng.random() < 0.1 else self.rng.randint(lo, min(hi, lo * 3)))
         if kind is ActionSacrifice:
-            return ActionSacrifice(self.rng.choice(state.sacrificable))
+            return ActionSacrifice(self.rng.choice(state.my_hand))
         return kind()
 
 

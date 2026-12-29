@@ -3,9 +3,9 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "istc-pkbots-bloodsacrifice"
+name = "istc-pkbots-guillotine"
 dynamic = ["version"]
-description = "ISTC Pokerbots: the Blood Sacrifice Hold'em engine and participant kit"
+description = "ISTC Pokerbots: the Guillotine Hold'em engine and participant kit"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

@@ -1,28 +1,28 @@
-// Blood Sacrifice Hold'em: the game, for the kit (docs/variant.pdf).
-// Build: typst compile --root rulebook rulebook/variant.typ rulebook/variant.pdf
+// Guillotine Hold'em: the game, for the kit (docs/variant.pdf).
+// Build: typst compile --root docs docs/variant.typ docs/variant.pdf
 // Sources: VARIANT.md, contracts/bot-view.md. The competition rules and the
 // ratings explainer are web pages (rules.md, ratings.md).
 
 #import "@preview/cetz:0.4.2": canvas, draw
 #import "style.typ": *
 
-#show: doc.with(title: "Blood Sacrifice Hold'em")
+#show: doc.with(title: "Guillotine Hold'em")
 
 #block(below: 1em)[
   #text(9pt, fill: muted)[ISTC Pokerbots Mock: All-Nighter Edition]\
-  #text(24pt, weight: "bold")[Blood Sacrifice Hold'em]\
+  #text(24pt, weight: "bold")[Guillotine Hold'em]\
   #v(0.15em)
   #text(11pt, fill: muted)[The game your bot plays]
 ]
 
-Heads-up No-Limit Texas Hold'em with one twist: *a black river curses the
-board.* Cards keep coming until a red one lands, or a player gives up a red
-hole card to end it.
+Heads-up No-Limit Texas Hold'em with one twist: *after the river is dealt,
+the highest board card is cut,* unless a player sacrifices a hole card to
+save it. Then comes the final betting round.
 
 #grid(columns: (1fr, 1fr, 1fr), gutter: 10pt,
   note[#key[Same as Hold'em]\ two hole cards, flop, turn, river, no-limit betting, best five cards wins],
-  note[#key[New: the curse]\ a black river (♠ ♣) means more board cards, one at a time],
-  note[#key[New: the sacrifice]\ give up a red hole card (♥ ♦) to stop the curse],
+  note[#key[New: the guillotine]\ the river's highest board card is doomed: cut from the board],
+  note[#key[New: the sacrifice]\ give up a hole card to save the doomed card, for both players],
 )
 
 The competition itself (schedule, limits, uploads, ladder, finals) is on
@@ -47,90 +47,79 @@ the event site. How to write the bot is in the kit's bot guide.
   canvas(length: 1cm, {
     import draw: *
     let node(x, y, body, fill: soft, txt: ink) = {
-      rect((x - 2.9, y - 0.42), (x + 2.9, y + 0.42), fill: fill, stroke: 0.6pt + line-col, radius: 0.12)
+      rect((x - 3.1, y - 0.42), (x + 3.1, y + 0.42), fill: fill, stroke: 0.6pt + line-col, radius: 0.12)
       content((x, y), text(8.5pt, fill: txt)[#body])
     }
     let arr(..pts) = line(..pts, mark: (end: ">", fill: ink, size: 0.2), stroke: 0.7pt + ink)
-    let lab(pos, body, anchor: "center") = content(pos, anchor: anchor, text(7.5pt, weight: "bold", fill: muted)[#body])
     node(0, 4.6, [Pre-flop, flop, turn: as in Hold'em])
-    node(0, 3.3, [*River*, or an extra card], fill: accent-soft)
-    node(0, 1.9, [*Sacrifice phase*: both choose at once])
-    node(0, 0.5, [Betting round, then *one more card*])
-    node(7.8, 3.3, [Final betting round, then *showdown*], fill: ink, txt: white)
+    node(0, 3.3, [*River* dealt, no betting yet], fill: accent-soft)
+    node(0, 2.0, [*Guillotine phase*: both choose at once])
+    node(0, 0.7, [*Final betting round*, then showdown], fill: ink, txt: white)
     arr((0, 4.18), (0, 3.72))
-    arr((2.9, 3.3), (4.9, 3.3))
-    lab((3.9, 3.58), [red ♥ ♦])
-    arr((0, 2.88), (0, 2.32))
-    lab((0.15, 2.6), [black ♠ ♣], anchor: "west")
-    arr((2.9, 1.9), (7.8, 1.9), (7.8, 2.88))
-    lab((5.2, 2.15), [someone sacrificed])
-    arr((0, 1.48), (0, 0.92))
-    lab((0.15, 1.2), [nobody], anchor: "west")
-    arr((-2.9, 0.5), (-3.5, 0.5), (-3.5, 3.3), (-2.9, 3.3))
-    lab((-3.6, 1.9), [repeat], anchor: "east")
+    arr((0, 2.88), (0, 2.42))
+    arr((0, 1.58), (0, 1.12))
   }),
 )
 
 + #key[Pre-flop, flop, turn:] dealt and bet exactly as in Hold'em
-+ #key[River dealt.] Then, after the river and after every extra card:
-  - #key[red card:] final betting round, then showdown
-  - #key[black card:] the board is *cursed*, and there's a sacrifice phase
-    - someone sacrificed: final betting round, then showdown
-    - nobody did: a betting round, one more card, back to step 2
-- #key[Red right after a curse:] the final betting round follows directly, no sacrifice phase
-- #key[A fold] ends the hand at once, as usual
++ #key[River dealt,] with no betting before the guillotine phase
++ #key[Guillotine phase:] each bot keeps, or sacrifices a hole card
++ #key[Final betting round,] the big blind acting first as on every street after the flop
++ #key[Showdown]
+- #key[A fold] before the river ends the hand at once: no guillotine phase
+- #key[All in?] Betting rounds are skipped, but the guillotine phase still runs
 
-= The curse
+= The guillotine
 
-- #key[Starts] when the river, or any extra card, is black
-- #key[Ends] when a red card lands, or when anyone sacrifices
-- #key[No limit] on extra cards, but every hand ends: a red card always remains in the deck
-- #key[Longest possible board:] 31 cards (4 red, all 26 black, then a red)
+- #key[The doomed card] is the highest-ranked of the five board cards, ace high
+- #key[A tie] for highest: the one dealt first is doomed. Flop cards count in the order they were dealt
+- #key[Both see] the river and the doomed card, then secretly choose *Keep* or *Sacrifice*
+- #key[A sacrifice] is exactly one hole card, of any rank or suit
+
+#table(columns: (auto, auto, auto, auto),
+  [Choices], [Doomed card], [Board], [Hole cards left],
+  [Both keep], [cut], [4 cards], [2 each],
+  [One sacrifices], [saved for both], [5 cards], [1 for the sacrificer, 2 for the other],
+  [Both sacrifice], [saved for both], [5 cards], [1 each],
+)
 
 #note[
-  *Example: two curses.* Flop #cards("2c 7d 9h"), turn #card("Qd"), river #card("Ks"): black, cursed. Nobody sacrifices #sym.arrow.r betting round #sym.arrow.r extra card #card("8c"): black, cursed again. Nobody sacrifices #sym.arrow.r betting round #sym.arrow.r extra card #card("4h"): red #sym.arrow.r final betting round #sym.arrow.r showdown on seven board cards.
-]
-
-#note[
-  *Example: a sacrifice.* River #card("3s") is black. A holds #cards("Jh 9c") and sacrifices #card("Jh"), and B keeps. The curse ends #sym.arrow.r final betting round #sym.arrow.r showdown on five board cards. A plays with #card("9c") alone; #card("Jh") is gone for good.
+  *Example: a tie.* The board is #cards("Kh 9h 5c 2h Ks"). Two kings tie for highest, and #card("Kh") was dealt first, so it is doomed. If both keep, the board becomes #cards("9h 5c 2h Ks").
 ]
 
 #grid(columns: (1fr, 1.1fr), gutter: 14pt,
   [
-    *How long boards get*
+    *Where the cut card comes from*
 
-    Two bots that never sacrifice, 200,000 hands:
-    - half of all hands: the usual 5 cards
-    - 1 in 4: 6 cards
-    - 1 in 18: 9 or more
-    - sacrifices end curses sooner
+    Two bots that always keep, 200,000 hands:
+    - the flop, about two hands in three
+    - the turn or the river, a little under one in five each
+    - the top rank is tied on about one board in seven
   ],
   canvas(length: 1cm, {
     import draw: *
-    let data = (("5", 50.1), ("6", 25.4), ("7", 12.7), ("8", 6.2), ("9+", 5.5))
+    let data = (("flop", 64.5), ("turn", 18.5), ("river", 17.1))
     for (i, (label, v)) in data.enumerate() {
       let y = -i * 0.5
-      content((-0.15, y), anchor: "east", text(8pt)[#label cards])
+      content((-0.15, y), anchor: "east", text(8pt)[#label])
       rect((0, y - 0.17), (v / 10, y + 0.17), fill: if i == 0 { accent } else { accent-soft }, stroke: none)
       content((v / 10 + 0.1, y), anchor: "west", text(8pt, fill: muted)[#v%])
     }
   }),
 )
 
-= The sacrifice phase
+= The guillotine phase
 
-- #key[Simultaneous:] both bots choose *Keep*, or *Sacrifice* one red hole card
-- #key[Secret until both have chosen;] then both choices are shown to both bots
-- #key[A sacrificed card leaves the hand:] not on the board, not back in the deck
-- #key[Both may sacrifice;] each loses one card
-- #key[No red hole card?] Still asked, with Keep as the only choice. The opponent sees only "Keep", never why
-- #key[No folding] in this phase. An invalid choice or a timeout counts as Keep
-- #key[At most one card a hand:] a sacrifice ends the curse, so you finish with 1 or 2 hole cards
-- #key[All in?] Betting rounds are skipped, but sacrifice phases still run
+- #key[Simultaneous:] both bots choose at once, and neither learns that the other has chosen
+- #key[Revealed together,] only after both choices are in
+- #key[A sacrificed card is shown to both bots] and leaves the hand: not on the board, not back in the deck
+- #key[A cut card] also leaves the hand for good
+- #key[No folding, checking or betting] in this phase
+- #key[An invalid choice,] a card you don't hold, or a timeout counts as Keep
 
 = Betting
 
-- #key[Order:] the button acts first pre-flop; the other bot acts first on every later round, extra rounds included
+- #key[Order:] the button acts first pre-flop; the other bot acts first on every later round, the final one included
 - #key[Check] when there's nothing to call. #key[Fold or call] when there is. No folding when you could check
 - #key[Raise to] a total wager for the round:
   - at least your wager + the cost to call + the larger of (cost to call, big blind), or all in if that's less
@@ -143,19 +132,30 @@ the event site. How to write the bot is in the kit's bot guide.
 
 = Showdown
 
-- #key[Best five cards] from your remaining hole cards (1 or 2) plus every board card (5 or more)
+- #key[Best five cards] from your remaining hole cards (1 or 2) plus the final board (4 or 5 cards)
 - #key[Hand ranks] as in Hold'em; ace high or low in a straight
 - #key[Equal hands split the pot;] both bots have put in the same chips by then, so there's never an odd chip
-- #key[Scoring:] `pkbot.hands.score(cards)` in the kit, the same function the engine uses, correct for any number of cards
+- #key[Scoring:] `pkbot.hands.score(cards)` in the kit, the same function the engine uses
+
+#note[
+  *Worked example.* The board is #cards("Qd 8s 8c 4h 3d"), so #card("Qd") is doomed. A holds #cards("Qs Jc"), B holds #cards("Tc Th").
+  #table(columns: (auto, auto, 1fr, 1fr, auto),
+    [A], [B], [A's hand], [B's hand], [Winner],
+    [Keep], [Keep], [pair of eights], [tens and eights], [B],
+    [Sacrifice #card("Jc")], [Keep], [queens and eights], [tens and eights], [A],
+    [Keep], [Sacrifice #card("Th")], [queens and eights], [pair of eights], [A],
+    [Sacrifice #card("Jc")], [Sacrifice #card("Th")], [queens and eights], [pair of eights], [A],
+  )
+]
 
 = Side by side
 
 #table(columns: (auto, 1fr, 1fr),
-  [], [Hold'em], [Blood Sacrifice],
-  [Board cards], [5], [5 to 31],
+  [], [Hold'em], [Guillotine],
+  [Board at showdown], [5], [4 after a cut, 5 after a save],
   [Hole cards at showdown], [2], [2, or 1 after a sacrifice],
-  [Betting rounds], [4], [4, plus one per curse],
-  [Simultaneous decisions], [none], [the sacrifice phase],
+  [Betting rounds], [4], [4; none between the river deal and the guillotine],
+  [Simultaneous decisions], [none], [the guillotine phase],
 )
 
 = What your bot sees
@@ -165,13 +165,15 @@ for this game:
 
 #table(columns: (auto, 1fr),
   [Field], [Meaning],
-  [`phase`], [`"bet"` or `"sacrifice"` (or `"over"` when the hand ends)],
-  [`street`], [board cards so far: 0, 3, 4, 5, then 6, 7, ... for extra cards],
-  [`is_cursed`], [true while the board is cursed: another card follows this betting round],
-  [`extra_cards_dealt`], [board cards after the river],
-  [`sacrificable`], [your red hole cards, in a sacrifice phase],
+  [`phase`], [`"bet"` or `"guillotine"` (or `"over"` when the hand ends)],
+  [`street`], [board cards dealt so far: 0, 3, 4, 5 (a cut card still counts)],
+  [`board`], [the board in play: 5 cards in the guillotine phase, then 4 after a cut],
+  [`doomed_card`], [the doomed card, from the guillotine phase on],
+  [`cut_card`], [the doomed card once cut, else none],
   [`my_sacrificed_card`, `opp_sacrificed_card`], [what each bot gave up this hand, once revealed],
-  [`legal_actions`], [`keep` and `sacrifice` in a sacrifice phase (`keep` only with no red card)],
+  [`legal_actions`], [`keep` and `sacrifice` in the guillotine phase],
 )
 
-Full protocol, `PokerState` and examples: the bot guide in the kit.
+In `pkbot`, `PokerState.street` is `'guillotine'` during the phase and
+`'river'` for the final betting round. Full protocol, `PokerState` and
+examples: the bot guide in the kit.

@@ -48,8 +48,8 @@ def pip_update_command():
     '''
     if any(tag in pkbot.__version__ for tag in ('rc', 'a', 'b', 'dev')):
         return ('python -m pip install -U --pre -i https://test.pypi.org/simple/ '
-                '--extra-index-url https://pypi.org/simple/ istc-pkbots-bloodsacrifice')
-    return 'python -m pip install -U istc-pkbots-bloodsacrifice'
+                '--extra-index-url https://pypi.org/simple/ istc-pkbots-guillotine')
+    return 'python -m pip install -U istc-pkbots-guillotine'
 
 
 def load_config():
@@ -213,7 +213,7 @@ def cmd_stats(args):
 
 
 def cmd_version(args):
-    print(f'istc-pkbots-bloodsacrifice {pkbot.__version__} ({install_kind()})')
+    print(f'istc-pkbots-guillotine {pkbot.__version__} ({install_kind()})')
     return 0
 
 
@@ -258,7 +258,7 @@ def positive(text):
 
 
 def build_parser():
-    parser = argparse.ArgumentParser(prog='dealer', description="ISTC Pokerbots kit: Blood Sacrifice Hold'em")
+    parser = argparse.ArgumentParser(prog='dealer', description="ISTC Pokerbots kit: Guillotine Hold'em")
     sub = parser.add_subparsers(dest='command', required=True)
 
     p = sub.add_parser('play', help='one match with server limits, logged as TELL')
@@ -292,7 +292,7 @@ def build_parser():
     p.add_argument('--biggest', type=int, metavar='N', help='the N largest pots')
     p.add_argument('--worst', type=int, metavar='N', help='the N hands you lost most on')
     p.add_argument('--as', dest='as_seat', choices=['A', 'B', 'a', 'b'], help='which seat is yours')
-    for flag in ('showdowns', 'folds', 'cursed', 'sacrifices', 'forced', 'compact', 'graph'):
+    for flag in ('showdowns', 'folds', 'cuts', 'sacrifices', 'forced', 'compact', 'graph'):
         p.add_argument(f'--{flag}', action='store_true')
     p.add_argument('--board', metavar='N or N+', help='boards of N cards (N+: at least N)')
     p.add_argument('--no-color', action='store_true')
