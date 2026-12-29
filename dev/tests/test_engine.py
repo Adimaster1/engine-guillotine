@@ -240,7 +240,8 @@ def test_reply_time_is_charged(monkeypatch):
     res = play('slow', 'caller', hands=4, limits=Limits(per_action_ms=1000))
     decisions = len(forced(res, 'a'))
     assert set(forced(res, 'a')) == {None}
-    assert res.stats()['time_ms']['a'] >= 50 * decisions
+    # Each reply's time is charged in whole ms, rounded down: up to 1 ms less each.
+    assert res.stats()['time_ms']['a'] >= 49 * decisions
     assert res.outcome['a'].category == 'ok'
 
 
