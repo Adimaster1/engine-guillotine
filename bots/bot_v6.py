@@ -12,12 +12,15 @@ from eval52.batch import score_batch
 
 from pkbot import (ActionCall, ActionCheck, ActionFold, ActionKeep, ActionRaise, ActionSacrifice,
                    BaseBot, GameInfo, PokerState, parse_args, run_bot)
+from pkbot.hands import score
 from pkbot.rules import DECK as _DECK
 
 DECK = sorted(_DECK, key=card_int)   # DECK[i] is the card with int i
 
 TRIALS = 300          # simulated deals per decision, about 4 ms (the match allows 30 s in all)
 LOW_TRIALS = 50       # when the time bank runs low
+LOW_TIME = 0.012      # low: fewer seconds than this left for each remaining hand
+NO_TIME = 0.006       # nearly out: stop simulating and use quick_equity
 RAISE_EQUITY = 0.65   # bet or raise with at least this chance of winning
 
 # Bet sizes to choose from, as fractions of the pot (after calling, for a raise), and
@@ -28,7 +31,7 @@ CALLED_ROUNDS = 30    # our win rate when called: learned from the last 30 stron
 
 # Reading their bets: a combo stronger than a share x of their others gets weight
 # x ** (BET_READ * bet size in pots), so the bigger the bet, the less weak hands count.
-BET_READ = 1.0
+BET_READ = 2.0
 MAX_READ = 8          # the largest power, however much they bet
 
 # Pre-flop. Every starting hand, best first, with its equity x 1000 against a random
@@ -273,6 +276,16 @@ def equity(s, rng, trials=TRIALS):
     return float(np.average((mine > theirs) + 0.5 * (mine == theirs), weights=bet_weights(s, opp, strength)))
 
 
+def quick_equity(s):
+    '''
+    A rough guess with no simulation, for when the clock is nearly out: from the kind of
+    hand we have, if it beats what the board gives everyone, less when they bet big.
+    '''
+    kind, on_board = score(s.my_hand + s.board) >> 20, score(s.board) >> 20
+    guess = (0.35, 0.62, 0.8, 0.88)[min(kind, 3)] if kind > on_board else 0.35
+    return guess - 0.1 * min(2, sum(bets_seen(s.history).values()))
+
+
 def visible_cards(s):
     '''
     Every card we have seen this hand. These are our blockers: the opponent can't hold them.
@@ -405,13 +418,21 @@ class MyBot(BaseBot):
                 weight = RECENCY_BIAS * len(self.sac_rounds) / SACRIFICE_ROUNDS
                 self.sac_rate = (1 - weight) * SACRIFICE_START + weight * min(1, seen / possible)
 
+    def time_per_hand(self, game_info):
+        '''
+        Seconds we can spend on each hand left, keeping half a second in reserve.
+        '''
+        return (game_info.time_bank - 0.5) / max(1, 1001 - game_info.round_num)
+
     def my_equity(self, game_info, s):
         if s.street == 'pre-flop':
             return STARTING_HANDS[hand_name(s.my_hand)]
+        time = self.time_per_hand(game_info)
+        if time < NO_TIME:
+            return quick_equity(s)
         if s.street == 'river':
             return river_equity(s, self.sac_rate)
-        low = game_info.time_bank < 0.01 * (1001 - game_info.round_num)   # under 10 ms a hand left
-        return equity(s, self.rng, LOW_TRIALS if low else TRIALS)
+        return equity(s, self.rng, LOW_TRIALS if time < LOW_TIME else TRIALS)
 
     def fold_chance(self, s, size):
         '''
@@ -449,6 +470,8 @@ class MyBot(BaseBot):
     def get_move(self, game_info: GameInfo, current_state: PokerState):
         s = current_state
         if s.phase == 'guillotine':
+            if self.time_per_hand(game_info) < NO_TIME:
+                return ActionKeep()
             choices, self.gain_share = possible_scores(s, self.sac_rate)
             best = max(choices, key=choices.get)      # a tie keeps: None comes first
             return ActionKeep() if best is None else ActionSacrifice(best)
